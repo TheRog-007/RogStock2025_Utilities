@@ -307,25 +307,381 @@ namespace RogStock2025_Utilities.Modules
         }
 
 
-        public static void SetTheme(Form frmTemp)
+        public static void SetTheme(Form frmWhere, string [,,] aryWithThemeColours)
         {
             /*
+             Modified 22/07/2025 By Roger Williams
+
+             Redesgined the "apply" function for colours
+
+             Added passed var: aryWithThemeColours
+             This is used by theme maintenance to test settings
+
+             Now processes "container" controls like tabcontrol correctly and handles datagridview
+
              Created 09/07/2025 By Roger Williams
          
              Sets the passed forms controls to the defined theme in the theme array            
 
              VARS
 
-             frmTemp    - form to process 
+             frmWhere                 - form to process 
+             aryWithThemeColours      - array with theme colours
+            
+             NOTE: this is also called by theme maintenance form so obviously that will pass a
+                   "test" array to preview changes 
+
             */
 
+            List<Control> lstMainControls = frmWhere.Controls.Cast<Control>().ToList(); //gets all controls in frmWhere into a list  
+            List<Control> lstTemp = new List<Control>(); //used to search list for control types this handles search results
+            Dictionary<string, string> dictPropertyColours = new Dictionary<string, string>(); //used to hold control colour properties for processing
+
+           void ApplyToControl(string strWhat, string strName, string strProperty, string strColour, Form frmFrom, Control ctlFrom)
+            {
+                /*
+                  Modified 21/07/2025 By Roger Williams
+                
+                  Added vars:
+                  frmFrom - form to process
+                  crlFrom - control to process
+
+                  NOTE: only one OR the other is passed
+                
+                  ctlFrom added for "container" controls like tabcontrol
+
+
+                  Created 11/07/2025 By Roger Williams
+
+                  Sets frmWhere controls colours or frmWhere itself
+
+                  VARS
+
+                  strWhat       - control type
+                  strname       - control name
+                  strProperty   - property to change
+                  strColour     - colour
+
+                 */
+
+             //   DataGridView DGVTemp = null;
+                Color clrSelectedColour = Color.FromName(strColour); //get passed colour
+
+                switch (strWhat)
+                {
+                    case "ColumnHeadersDefaultCellStyle":
+                        if (strProperty == "BackColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).ColumnHeadersDefaultCellStyle.BackColor = clrSelectedColour;
+                        }
+
+                        if (strProperty == "ForeColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).ColumnHeadersDefaultCellStyle.ForeColor = clrSelectedColour;
+                        }
+
+                        break;
+                    case "DataGridView":
+                        if (strProperty == "BackgroundColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).BackgroundColor = clrSelectedColour;
+                        }
+                        
+                        if (strProperty == "GridColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).GridColor = clrSelectedColour;
+                        }
+                        break;
+                    case "DefaultCellStyle":
+                        if (strProperty == "BackColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).DefaultCellStyle.BackColor = clrSelectedColour;
+                        }
+                        if (strProperty == "ForeColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).DefaultCellStyle.ForeColor = clrSelectedColour;
+                        }
+
+                        break;
+                     case "Form":
+                        if (strProperty == "BackColor")
+                        {
+                            frmFrom.BackColor = clrSelectedColour;
+                        }
+                        if (strProperty == "ForeColor")
+                        {
+                            frmFrom.ForeColor = clrSelectedColour;
+                        }
+                        break;
+                    case "GroupBox":
+                        if (strProperty == "BackColor")
+                        {
+                            frmFrom.Controls[strName].BackColor = clrSelectedColour;
+                        }
+                        if (strProperty == "ForeColor")
+                        {
+                            frmFrom.Controls[strName].ForeColor = clrSelectedColour;
+                        }
+                        break;
+                    case "Panel":
+                        if (strProperty == "BackColor")
+                        {
+                            frmFrom.Controls[strName].BackColor = clrSelectedColour;
+                        }
+                        if (strProperty == "ForeColor")
+                        {
+                            frmFrom.Controls[strName].ForeColor = clrSelectedColour;
+                        }
+                        break;
+                    case "RowsDefaultCellStyle":
+                        if (strProperty == "BackColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).RowsDefaultCellStyle.BackColor = clrSelectedColour;
+                        }
+
+                        if (strProperty == "ForeColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).RowsDefaultCellStyle.ForeColor = clrSelectedColour;
+                        }
+
+                        break;
+                    case "ToolStripStatusLabel":
+                        if (strProperty == "BackColor")
+                        {
+                            ((StatusStrip)ctlFrom).Items[strName].BackColor = clrSelectedColour;
+                        }
+                        if (strProperty == "ForeColor")
+                        {
+                            ((StatusStrip)ctlFrom).Items[strName].ForeColor = clrSelectedColour;
+                        }
+                        break;
+                    default:
+                        try
+                        {
+                            if (strProperty == "BackColor")
+                            {
+                                if (frmFrom != null)
+                                {
+                                    frmFrom.Controls[strName].BackColor = clrSelectedColour;
+                                }
+                                else
+                                {
+                                    ctlFrom.Controls[strName].BackColor = clrSelectedColour;
+                                }
+                            }
+                            if (strProperty == "ForeColor")
+                            {
+                                if (frmFrom != null)
+                                {
+                                    frmFrom.Controls[strName].ForeColor = clrSelectedColour;
+                                }
+                                else
+                                {
+                                    ctlFrom.Controls[strName].ForeColor = clrSelectedColour;
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            //do nothing as whatever the passed control is does not support passed property
+                            ex = ex;
+                        }
+                        break;
+                }
+            }
+
+
+
+            void GetFromArray(string strControlType)
+            {
+                /*
+                   Created 21/07/2025 By Roger Williams
+
+                   searches the theme array for passed control TYPE then populates
+                   dictionary with all properties and colours for the passed control name
+
+
+                   VARS
+
+
+                   strControlType   - control type e.g. Button
+
+                */
+
+                int intNum = 1;
+
+                //clear dictionary
+                dictPropertyColours.Clear();
+
+                while (aryWithThemeColours[intNum, 0, 0] != null)
+                {
+                    while (aryWithThemeColours[intNum, 0, 0] == strControlType) 
+                    {
+                        //add property and colour 
+                        dictPropertyColours.Add(aryWithThemeColours[0, intNum, 0], aryWithThemeColours[0, 0, intNum]);
+                        intNum++;
+                    }
+
+                    intNum++;
+                 }
+            }
+            //************end of sub funcs************
+   
             //if not theme for strange reason just exit
             if (aryThemeColours.Length == 0)
             {
                 return;
             }
 
-            
+            //check if array null as forms setting their theme will pass NULL
+            if (aryWithThemeColours == null)
+            {
+                aryWithThemeColours = aryThemeColours;
+            }
+
+            //go through mains controls first
+            foreach (Control ctlMain in lstMainControls)
+            {
+                //see if child control i.e. a container e.g. panel
+                switch (ctlMain.GetType().Name) 
+                {
+                    case "DataGridView":
+                        GetFromArray(ctlMain.GetType().Name);
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl(ctlMain.GetType().Name, ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+
+                        //set default cell colours
+                        GetFromArray("DefaultCellStyle");
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl("DefaultCellStyle", ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+
+                        //set default column header colours
+                        GetFromArray("ColumnHeadersDefaultCellStyle");
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl("ColumnHeadersDefaultCellStyle", ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+
+                        //set default row colours
+                        GetFromArray("RowsDefaultCellStyle");
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl("RowsDefaultCellStyle", ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+                        break;
+                    case "GroupBox":
+                        GetFromArray(ctlMain.GetType().Name);
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl(ctlMain.GetType().Name, ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+
+                        //process child controls
+                        foreach (Control ctlTemp in ctlMain.Controls)
+                        {
+                            GetFromArray(ctlTemp.GetType().Name);
+
+                            foreach (var elTemp in dictPropertyColours)
+                            {
+                                ApplyToControl(ctlTemp.GetType().Name, ctlTemp.Name, elTemp.Key, elTemp.Value, null, ctlMain);
+                            }
+                        }
+                        break;
+                    case "Panel":
+                        GetFromArray(ctlMain.GetType().Name);
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl(ctlMain.GetType().Name, ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+
+                        //process child controls
+                        foreach (Control ctlTemp in ctlMain.Controls)
+                        {
+                            GetFromArray(ctlTemp.GetType().Name);
+
+                            foreach (var elTemp in dictPropertyColours)
+                            {
+                                ApplyToControl(ctlTemp.GetType().Name, ctlTemp.Name, elTemp.Key, elTemp.Value, null, ctlMain);
+                            }
+                        }
+                        break;
+
+                    case "StatusStrip":
+                        GetFromArray(ctlMain.GetType().Name);
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl(ctlMain.GetType().Name, ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+
+                        //process child controls
+                        foreach (ToolStripItem TSITemp in ((StatusStrip)ctlMain).Items)
+                        {
+                            GetFromArray(TSITemp.GetType().Name);
+
+                            foreach (var elTemp in dictPropertyColours)
+                            {
+                                ApplyToControl(TSITemp.GetType().Name, TSITemp.Name, elTemp.Key, elTemp.Value, null, ctlMain);
+                            }
+                        }
+                        break;
+
+                    case "TabControl":
+                        //process child controls
+                        foreach (Control ctlTemp in ctlMain.Controls)
+                        {
+                            GetFromArray(ctlTemp.GetType().Name);
+
+                            foreach (var elTemp in dictPropertyColours)
+                            {
+                                ApplyToControl(ctlTemp.GetType().Name, ctlTemp.Name, elTemp.Key, elTemp.Value, null, ctlMain);
+                            }
+
+                            //check if has child controls i.e. tabpage
+                            if (ctlTemp.HasChildren)
+                            { 
+                                foreach (Control ctlChild in ctlTemp.Controls)
+                                {
+                                    GetFromArray(ctlChild.GetType().Name);
+
+                                    foreach (var elTemp in dictPropertyColours)
+                                    {
+                                        ApplyToControl(ctlChild.GetType().Name, ctlChild.Name, elTemp.Key, elTemp.Value, null, ctlTemp);
+                                    }
+                                }
+                            }
+                        }
+                        break;
+
+                    default:
+                        GetFromArray(ctlMain.GetType().Name);
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl(ctlMain.GetType().Name, ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
+
+                        break;
+                }
+            }
+
+            //now apply colour to form
+            GetFromArray("Form");
+
+            foreach (var elTemp in dictPropertyColours)
+            {
+                ApplyToControl("Form", frmWhere.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+            }
         }
 
         public static void RemoveFromOpenForms(string strText)
@@ -457,31 +813,12 @@ namespace RogStock2025_Utilities.Modules
                     BTNTemp = (Button)frmMain.Controls["BTNShowHide"];
                     BTNTemp.PerformClick();
                 }
-                //foreach (Form frmFind in Application.OpenForms)
-                //{
-                //    if (frmFind.Name  == "frmMain_Utilities")
-                //    {
-                //        frmTemp.MdiParent = frmFind;
-                //        //add to open form combobox
-                //        AddToOpenForms(frmFind, frmTemp.Text);
-                //        //hide menu
-                //        foreach (Form frmMainMenu in Application.OpenForms)
-                //        {
-                //            if (frmMainMenu.Name == "frmMain_Utilities")
-                //            {
-                //                BTNTemp = (Button)frmMainMenu.Controls["BTNShowHide"];
-                //                BTNTemp.PerformClick();
-                //            }
-                //        }
-                //        break;
-                //    }
-                // }
-
                 //position form
                 frmTemp.StartPosition = FormStartPosition.Manual;
                 frmTemp.Left = 50;
                 frmTemp.Top = 5;
                 frmTemp.Visible = true;
+                SetTheme(frmTemp, aryThemeColours);
             }
         }
 

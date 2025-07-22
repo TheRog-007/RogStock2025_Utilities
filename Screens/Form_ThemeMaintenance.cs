@@ -121,6 +121,12 @@ namespace RogStock2025_Utilities.Screens
             
              creates backup copy before saving
 
+            NOTE: for datagridview need to save the items in this order:
+                  DataGridView
+                  DefaultCellStyle
+                  ColumnHeadersDefaultCellStyle
+                  RowsDefaultCellStyle
+
             */
 
             string strTemp1 = "";
@@ -324,6 +330,12 @@ namespace RogStock2025_Utilities.Screens
         public void PreviewChanges(bool blnLoad)
         {
             /*
+           
+             Modified 22/07/2025 By Roger Williams
+
+             Replaced old code with single call to SetTheme which now supports passing an
+             array to it with the theme colours
+
              Modified 17/07/2025 By Roger Williams
              
              added blnLoad so when form_load occurs can "load" the settings into the preview form 
@@ -335,255 +347,9 @@ namespace RogStock2025_Utilities.Screens
             */
 
 
-
-            int intNum = 1;
-
-            void ApplyToControl(string strWhat, string strProperty)
-            {
-                /*
-                  Created 11/07/2025 By Roger Williams
-
-                  uses control/property comobox to set test control colour property for preview!
-
-                 */
-
-                DataGridView DGVTemp = null;
-
-                switch (strWhat)
-                {
-                    case "Button":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestButton"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestButton"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "CheckBox":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestCheckBox"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestCheckBox"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "ComboBox":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestComboBox"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestComboBox"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "DataGridView":
-                        DGVTemp = (DataGridView)frmPreview.Controls["TestDataGridView"];
-
-                        if (strProperty == "BackgroundColor")
-                        {
-                            DGVTemp.BackColor = clrSelectedColour;
-                        }
-                        //if (strProperty == "ForeColor")
-                        //{
-                        //    DGVTemp.ForeColor = clrSelectedColour;
-                        //}
-                        if (strProperty == "GridColor")
-                        {
-                            DGVTemp.GridColor = clrSelectedColour;
-                        }
-                        if (strProperty == "DefaultCellStyle.BackColor")
-                        {
-                            DGVTemp.DefaultCellStyle.BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "DefaultCellStyle.ForeColor")
-                        {
-                            DGVTemp.DefaultCellStyle.ForeColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ColumnHeadersDefaultCellStyle.BackColor")
-                        {
-                            DGVTemp.ColumnHeadersDefaultCellStyle.BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ColumnHeadersDefaultCellStyle.ForeColor")
-                        {
-                            DGVTemp.ColumnHeadersDefaultCellStyle.ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    //case "TestDataGridViewColumn":
-
-                    //    break;
-                    case "Form":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "GroupBox":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestGroupBox"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestGroupBox"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "Label":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestLabel"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestLabel"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "ListBox":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestListBox"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestListBox"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "ListView":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestListView"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestListView"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "NumericUpDown":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestNumericUpDown"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestNumericUpDown"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "Panel":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestPanel"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestPanel"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "RadioButton":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestRadioButton"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestRadioButton"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "StatusStrip":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestStatusStrip"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestStatusStrip"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "TabControl":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestComboBox"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestComboBox"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "TabPage":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestTabControl"].Controls[0].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestTabControl"].Controls[0].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "TextBox":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestTextBox"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestTextBox"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "ToolStripStatusLabel":
-                        if (strProperty == "BackColor")
-                        {
-                            ((StatusStrip)frmPreview.Controls["TestStatusStrip"]).Items[0].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            ((StatusStrip)frmPreview.Controls["TestStatusStrip"]).Items[0].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                    case "TreeView":
-                        if (strProperty == "BackColor")
-                        {
-                            frmPreview.Controls["TestTreeView"].BackColor = clrSelectedColour;
-                        }
-                        if (strProperty == "ForeColor")
-                        {
-                            frmPreview.Controls["TestTreeView"].ForeColor = clrSelectedColour;
-                        }
-                        break;
-                }
-            }
-
-
-            if (!blnLoad)
-            {
-                //update new array BEFORE preview
-                UpdateNewArray();
-
-                if ((this.CMBControl.Text.Length > 0) && (this.CMBProperty.Text.Length > 0))
-                {
-                    while (aryThemeColoursNew[intNum, 0, 0] != null)
-                    {
-                        clrSelectedColour = Color.FromName(aryThemeColoursNew[0, 0, intNum]);
-                        ApplyToControl(aryThemeColoursNew[intNum, 0, 0], aryThemeColoursNew[0, intNum, 0]);
-                        intNum++;
-                    }
-                }
-            }
-            else
-            {
-                while (aryThemeColoursNew[intNum, 0, 0] != null)
-                {
-                    clrSelectedColour = Color.FromName(aryThemeColoursNew[0, 0, intNum]);
-                    ApplyToControl(aryThemeColoursNew[intNum, 0, 0], aryThemeColoursNew[0, intNum, 0]);
-                    intNum++;
-                }
-            }
+            //update new array BEFORE preview
+            UpdateNewArray();
+            Modules.clsView_Utilities.SetTheme(frmPreview, aryThemeColoursNew);
         }
 
 
@@ -680,7 +446,7 @@ namespace RogStock2025_Utilities.Screens
             frmColour.Close();
             this.Close();
         }
-
+        
         private void BTNSave_Click(object sender, EventArgs e)
         {
             SaveRecord();
@@ -784,7 +550,7 @@ namespace RogStock2025_Utilities.Screens
         private void frmThemeMaintenance_Paint(object sender, PaintEventArgs e)
         {
             //320 x 590 top 15 draw border around embedded form
-            e.Graphics.DrawRectangle(penTemp, 338, 15, 550, 400);
+            e.Graphics.DrawRectangle(penTemp, 338, 15, 800, 400);
 
             pntTemp1.Y = 430;
             pntTemp1.X = 0;
@@ -834,11 +600,5 @@ namespace RogStock2025_Utilities.Screens
             }
 
         }
-
-        private void PANMain_Paint(object sender, PaintEventArgs e)
-        {
-            //320 x 590 top 15 draw border around embedded form
-            e.Graphics.DrawRectangle(penTemp, 12, 100, 295, 80);
-   }
     }
 }

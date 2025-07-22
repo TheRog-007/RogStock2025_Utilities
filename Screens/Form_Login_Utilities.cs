@@ -75,6 +75,6 @@ public partial class frmLogin_Utilities : Form
     private void frmLogin_Utilities_Load(object sender, EventArgs e)
     {
         //apply system theme
-        Modules.clsView_Utilities.SetTheme(this);
+        Modules.clsView_Utilities.SetTheme(this, null);
     }
 }

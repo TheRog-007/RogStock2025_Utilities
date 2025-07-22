@@ -144,7 +144,7 @@ namespace RogStock2025_Utilities.Screens
             this.MNUSections.Click += MenuItemClicked;
             this.MNUThemeMaintenance.Click += MenuItemClicked;
             //apply system theme
-            Modules.clsView_Utilities.SetTheme(this);
+            //     Modules.clsView_Utilities.SetTheme(this);
         }
 
         private void ShowMenuItem(string strWhat)

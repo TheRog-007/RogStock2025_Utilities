@@ -68,7 +68,8 @@
             STBStatus.Items.AddRange(new ToolStripItem[] { STLStatus, toolStripStatusLabel1 });
             STBStatus.Location = new Point(0, 482);
             STBStatus.Name = "STBStatus";
-            STBStatus.Size = new Size(889, 22);
+            STBStatus.Size = new Size(1150, 22);
+            STBStatus.SizingGrip = false;
             STBStatus.TabIndex = 16;
             STBStatus.Text = "statusStrip1";
             // 
@@ -96,7 +97,7 @@
             // BTNClose
             // 
             BTNClose.DialogResult = DialogResult.Cancel;
-            BTNClose.Location = new Point(785, 447);
+            BTNClose.Location = new Point(1049, 447);
             BTNClose.Margin = new Padding(4, 3, 4, 3);
             BTNClose.Name = "BTNClose";
             BTNClose.Size = new Size(88, 27);
@@ -123,7 +124,6 @@
             PANMain.Name = "PANMain";
             PANMain.Size = new Size(319, 206);
             PANMain.TabIndex = 40;
-            PANMain.Paint += PANMain_Paint;
             // 
             // BTNPaste
             // 
@@ -266,7 +266,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(889, 504);
+            ClientSize = new Size(1150, 504);
             Controls.Add(label2);
             Controls.Add(PANMain);
             Controls.Add(BTNUndo);
