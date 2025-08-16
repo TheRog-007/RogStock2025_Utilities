@@ -51,6 +51,7 @@
             Controls.Add(BTNClose);
             Name = "frmMenuSecurity_Utilities";
             Text = "Menu Security";
+            Load += frmMenuSecurity_Utilities_Load;
             ResumeLayout(false);
         }
 

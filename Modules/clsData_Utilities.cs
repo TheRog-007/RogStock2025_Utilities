@@ -10,7 +10,7 @@ using System.Drawing.Text;
 using static System.Net.Mime.MediaTypeNames;
 using System.Net.Sockets;
 using System.Net;
-using System.Data.SqlTypes;
+using Microsoft.Data.SqlTypes;
 using System.IO;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Data.SqlClient;
@@ -22,7 +22,15 @@ namespace RogStock2025_Utilities.Modules
     {
         //SQL server custom error handling
         static string CNST_STR_ERRORFILEPATH = "";
-        static Dictionary<int, string> dicSQLErrors = new Dictionary<int, string>();
+        public static Dictionary<int, string> dicSQLErrors = new Dictionary<int, string>();
+        //SQl tables schema data - name, key field name
+        //primary key list
+        public static Dictionary<string, string> dicSQLSchema_PrimaryKey = new Dictionary<string, string>();
+        //"secondary key" (most commonly used in form searches is actually second column in table)
+        public static Dictionary<string, string> dicSQLSchema_SecondaryKey = new Dictionary<string, string>();
+        //"tertiary" key (least commonly used in form searches is actually third column in table)
+        public static Dictionary<string, string> dicSQLSchema_TertiaryKey= new Dictionary<string, string>();
+
 
         //data source = server name
         public static readonly string CNST_STR_ODBC = "Data Source=DESKTOP-694Q8HR;Initial Catalog=RogStock;Persist Security Info=True;User ID=sa;Password=RogSQLServer1;TrustServerCertificate=true";
@@ -37,7 +45,7 @@ namespace RogStock2025_Utilities.Modules
         public static readonly string CNST_STR_MENU_GROUPS = "Menu_Groups";
         public static readonly string CNST_STR_MENU_MENUITEMS= "Menu_MenuItems";
         public static readonly string CNST_STR_MENU_AREAS = "Menu_Areas";
-        public static readonly string CNST_STR_MENU_USERSGROUPS = "Menu_UsersGroups";
+        public static readonly string CNST_STR_MENU_USERGROUPS = "Menu_UsersGroups";
 
         public static readonly string CNST_STR_STOCK_LOC = "Stock_Loc";
         public static readonly string CNST_STR_STOCK_LOT = "Stock_Lot";
@@ -48,6 +56,35 @@ namespace RogStock2025_Utilities.Modules
         public static readonly string CNST_STR_STOCK_PRODUCTFAMILY = "Stock_ProductFamily";
         public static readonly string CNST_STR_STOCK_UOM = "Stock_UOM";
 
+        //select queries
+        public static readonly string CNST_STR_SELECT_STOCK_ITEMS = "SELECT * FROM " + CNST_STR_STOCK_ITEMS + " ORDER BY STKI_ItemID;";
+        public static readonly string CNST_STR_SELECT_STOCK_DESCRIPTION = "SELECT * FROM " + CNST_STR_STOCK_DESCRIPTION + ";";
+        public static readonly string CNST_STR_SELECT_STOCK_MEDIA = "SELECT * FROM " + CNST_STR_STOCK_MEDIA + ";";
+        public static readonly string CNST_STR_SELECT_STOCK_LOC = "SELECT * FROM " + CNST_STR_STOCK_LOC + " ORDER BY LOC_ItemID;";
+        public static readonly string CNST_STR_SELECT_STOCK_LOT = "SELECT * FROM " + CNST_STR_STOCK_LOT + " ORDER BY LOT_ItemID;";
+        public static readonly string CNST_STR_SELECT_STOCK_UOM = "SELECT * FROM " + CNST_STR_STOCK_UOM + " ORDER BY STKU_Desc";
+        public static readonly string CNST_STR_SELECT_STOCK_PRODUCTFAMILY = "SELECT * FROM " + CNST_STR_STOCK_PRODUCTFAMILY + ";";
+        public static readonly string CNST_STR_SELECT_LOCTRN = "SELECT * FROM " + CNST_STR_LOCTRN + " ORDER BY LOCT_ItemID;";
+        public static readonly string CNST_STR_SELECT_LOTTRN = "SELECT * FROM " + CNST_STR_LOTTRN + " ORDER BY LOTT_ItemID;";
+        //TRN operation types
+        public static readonly string CNST_STR_OPERATION_CREATE = "created";
+        public static readonly string CNST_STR_OPERATION_ADJUST = "adjusted";
+        public static readonly string CNST_STR_OPERATION_DELETE = "deleted";
+        public static readonly string CNST_STR_OPERATION_RENAME = "locationrenamed";
+        //report names
+        public static readonly string CNST_STR_REPORT_UOM = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptUOM.rdl";
+        public static readonly string CNST_STR_REPORT_PRODUCTFAMILY = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptProductFamily.rdl";
+        public static readonly string CNST_STR_REPORT_LOCATIONS = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptLocations.rdl";
+        public static readonly string CNST_STR_REPORT_LOTS = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptLots.rdl";
+        public static readonly string CNST_STR_REPORT_LOCTRN = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptLocTRN.rdl";
+        public static readonly string CNST_STR_REPORT_LOTTRN = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptLotTRN.rdl";
+
+        public static readonly string CNST_STR_REPORT_STOCKITEMS_NOFILTER = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptStockItems_NoSort.rdl";
+        public static readonly string CNST_STR_REPORT_STOCKITEMS_UOM = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptStockItems_UOM.rdl";
+        public static readonly string CNST_STR_REPORT_STOCKITEMS_PRODUCTFAMILY = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptStockItems_ProductFamily.rdl";
+        public static readonly string CNST_STR_REPORT_STOCKITEMS_LOCLOT = "C:\\projects\\VisualStudio\\Csharp\\RogStock2025\\RogStock_Reports\\rptStockItems_LocLot.rdl";
+
+
         //struct typPassword
         //{
         //    public int intLength;
@@ -55,7 +92,7 @@ namespace RogStock2025_Utilities.Modules
         //    public List<int> aryOrder;
         //}
         //used in current login functions
-        private static string strLoggedInUser = "";
+        public static string strLoggedInUser = "";
         private static string strLoggedInIP = "";
 
         //private static string EncryptPassword(string strPassword)
@@ -438,7 +475,7 @@ namespace RogStock2025_Utilities.Modules
             catch (Exception ex)
             {
                 //Whoops!
-                MessageBox.Show("Error Opening Database - Check SQL Server", "Database Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error Opening Database - Check SQL Server\n\n" + ex.Message, "Database Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         public static void DeleteCurrentLoginRecord()
@@ -467,10 +504,57 @@ namespace RogStock2025_Utilities.Modules
             catch (Exception ex)
             {
                 //Whoops!
-                MessageBox.Show("Error Opening Database - Check SQL Server", "Database Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error Opening Database - Check SQL Server\n\n" + ex.Message, "Database Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
         }
+
+
+        public static bool IsUserIngroup(string strUser, string strGroup)
+        {
+            /*
+             Created 28/07/2025 By Roger Williams
+
+             checks passed user is in passed security group
+          
+             VARS
+
+             strUser       - user 
+             strGroup      - security group
+
+
+            */
+            SqlConnection SQLConn;
+            SqlCommand SQLCmd;
+            bool blnOk = false;
+ 
+            try
+            {
+                using (SQLConn = new SqlConnection(CNST_STR_ODBC))
+                {
+                    SQLConn.Open();
+                    SQLCmd = SQLConn.CreateCommand();
+                    SQLCmd.CommandText = "SELECT * FROM " + CNST_STR_MENU_USERGROUPS + " WHERE USRGRP_User ='" + strUser + "' AND USRGRP_Group ='" + strGroup + "';";
+                    SQLCmd.CommandType = CommandType.Text;
+
+                    if (SQLCmd.ExecuteScalar() != null)
+                    {
+                        blnOk = true;
+                    }
+
+                    SQLConn.Close();
+                    return blnOk;
+                }
+            }
+            catch (Exception ex)
+            {
+                //Whoops!
+                MessageBox.Show("Error Opening Database - Check SQL Server\n\n" + ex.Message, "Database Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+
         //public static bool CheckForChanges(DataSet DSTTemp, string strTable)
         //{
         //    /*
@@ -646,7 +730,6 @@ namespace RogStock2025_Utilities.Modules
             SqlConnection SQLConn;
             SqlCommand SQLCmd;
             bool blnOk = false;
-            string strTemp = "";
 
             try
             {
@@ -654,7 +737,7 @@ namespace RogStock2025_Utilities.Modules
                 {
                     SQLConn.Open();
                     SQLCmd = SQLConn.CreateCommand();
-                    SQLCmd.CommandText = "SELECT * FROM " + CNST_STR_MENU_USERSGROUPS + " WHERE USRGRP_Group ='" + strUserGroup + "';";
+                    SQLCmd.CommandText = "SELECT * FROM " + CNST_STR_MENU_USERGROUPS + " WHERE USRGRP_Group ='" + strUserGroup + "';";
                     SQLCmd.CommandType = CommandType.Text;
 
                     if (SQLCmd.ExecuteScalar() != null )
@@ -1337,7 +1420,6 @@ namespace RogStock2025_Utilities.Modules
             */
             SqlConnection SQLConn;
             SqlCommand SQLCmd;
-            bool blnOk = false;
             int intNum = 0;
 
 
@@ -1380,7 +1462,6 @@ namespace RogStock2025_Utilities.Modules
             */
             SqlConnection SQLConn;
             SqlCommand SQLCmd;
-            bool blnOk = false;
             int intNum = 0;
 
 
@@ -1422,8 +1503,6 @@ namespace RogStock2025_Utilities.Modules
             */
             SqlConnection SQLConn;
             SqlCommand SQLCmd;
-            bool blnOk = false;
-            int intNum = 0;
             List<string> lstMenuItems = new List<string>();
             SqlDataReader sqlRead = null;
 
@@ -1639,7 +1718,7 @@ namespace RogStock2025_Utilities.Modules
                         {
                             CMBTemp.Items.Add(SQLRead[1].ToString());
                         }
-                        if (strTable == CNST_STR_MENU_USERSGROUPS)
+                        if (strTable == CNST_STR_MENU_USERGROUPS)
                         {
                             CMBTemp.Items.Add(SQLRead[1].ToString());
                         }
@@ -1652,7 +1731,7 @@ namespace RogStock2025_Utilities.Modules
             catch (Exception ex)
             {
                 //Whoops!
-                MessageBox.Show("Error Opening Table " + strTable +  " - Check SQL Server", "Database Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error Opening Table " + strTable +  " - Check SQL Server\n\n" + ex.Message, "Database Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
         }
@@ -1682,7 +1761,6 @@ namespace RogStock2025_Utilities.Modules
             int intQtyLot = 0;
             DataTable tblTempLoc;
             DataTable tblTempLot;
-            DataRow[] aryLots;
 
             try
             {
@@ -1838,6 +1916,111 @@ namespace RogStock2025_Utilities.Modules
             }
         }
 
+
+        //get sql table schemas into dictionary
+        public static void  GetSQLSchema()
+        {
+            /*
+                 Created 03/08/2025 By Roger Williams
+
+                 Reads SQL table schemas, specifically table names and key field into dictionary
+                 for use by other functions
+
+                 Uses: INFORMATION_SCHEMA.KEY_COLUMN_USAGE  for primary key
+                       INFORMATION_SCHEMA.TABLES  for "secondary keys" and "tertiary keys"
+            
+                 Note: "secondary/tertiary keys" also needs data controls to access actual table columns
+                       "secondary keys" are in fact column 2 "tertiary keys" column 3 
+                       not all 3rd columns are tertiary keys but why not add them anyway!?
+                       avoids using timestamp columns as "keys"
+                       due to a luaghable limitation in .NET only ONE reader can be user PER connection!!
+                       in thw world of .NET pure ADO don't exist!  
+
+            */
+            SqlConnection SQLConn;
+            SqlCommand SQLCmd;
+            SqlDataReader SDRTable = null;
+            int intColNbr = 0;
+            string strTemp = String.Empty;
+
+            try
+            {
+                using (SQLConn = new SqlConnection(CNST_STR_ODBC))
+                {
+                    SQLConn.Open();
+
+                    //********keep just in case need it********
+                    //get list of tables primary keys from SQL Server
+                    //SQLCmd = new SqlCommand("SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE ORDER BY TABLE_NAME;", SQLConn);
+                    //SDRTable = SQLCmd.ExecuteReader();
+
+                    //if (SDRTable != null)
+                    //{
+                    //    dicSQLSchema_PrimaryKey.Clear();
+
+                    //    while (SDRTable.Read())
+                    //    {
+                    //        dicSQLSchema_PrimaryKey.Add(SDRTable["TABLE_NAME"].ToString(), SDRTable["COLUMN_NAME"].ToString());
+                    //    }
+
+                    //    SDRTable.Close();
+                    //}
+                    
+                    //SDRTable = null;
+                    //get "secondary/tertiary keys" these are the 2nd and 3rd columns (as long as column is not timestamp!)
+                    //from SQL Server
+                    SQLCmd = new SqlCommand("SELECT * FROM INFORMATION_SCHEMA.COLUMNS ORDER BY TABLE_NAME;", SQLConn);
+                    SDRTable = SQLCmd.ExecuteReader();
+
+                    if (SDRTable != null)
+                    {
+                        dicSQLSchema_SecondaryKey.Clear();
+                        dicSQLSchema_TertiaryKey.Clear();
+
+                        //iterate through tables list
+                        while (SDRTable.Read())
+                        {
+                            if (strTemp != SDRTable["TABLE_NAME"].ToString())
+                            {
+                                //point to next table
+                                strTemp = SDRTable["TABLE_NAME"].ToString();
+                                //reset col number counter
+                                intColNbr = 0;
+                            }
+
+                            //add to dictionaries
+                            if (intColNbr == 1)
+                            {
+                                dicSQLSchema_PrimaryKey.Add(SDRTable["TABLE_NAME"].ToString(), SDRTable["COLUMN_NAME"].ToString());
+                            }
+
+                            if (intColNbr == 2)
+                            {
+                                    dicSQLSchema_SecondaryKey.Add(SDRTable["TABLE_NAME"].ToString(), SDRTable["COLUMN_NAME"].ToString());
+                            }
+
+                            //technically this is not ideal, but add anyway!
+                            if (intColNbr == 3)
+                            {
+                                //make surenot trying to add timestamp or text as these cannot be key types in SQL Server!
+                                if (SDRTable["DATA_TYPE"].ToString() != "timestamp" && SDRTable["DATA_TYPE"].ToString() != "text")
+                                { 
+                                    dicSQLSchema_TertiaryKey.Add(SDRTable["TABLE_NAME"].ToString(), SDRTable["COLUMN_NAME"].ToString());
+                                }
+                            }
+
+                            intColNbr++;
+                        }
+
+                SDRTable.Close();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error Opening Database", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
         //class end
     }
 }

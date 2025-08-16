@@ -25,5 +25,10 @@ namespace RogStock2025_Utilities.Screens
             this.Close();
         }
 
+        private void frmMenuSecurity_Utilities_Load(object sender, EventArgs e)
+        {
+            //apply system theme
+            Modules.clsView_Utilities.SetTheme(this, null);
+        }
     }
 }

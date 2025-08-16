@@ -114,6 +114,9 @@
             TVMenuItems.Name = "TVMenuItems";
             TVMenuItems.Size = new Size(348, 350);
             TVMenuItems.TabIndex = 10;
+            TVMenuItems.AfterCheck += TVMenuItems_AfterCheck;
+            TVMenuItems.DrawNode += TVMenuItems_DrawNode;
+            TVMenuItems.NodeMouseClick += TVMenuItems_NodeMouseClick;
             // 
             // label2
             // 
@@ -209,6 +212,7 @@
             Name = "frmGroups_Utilities";
             Text = "Groups Maintenance";
             Load += frmGroups_Utilities_Load;
+            Shown += frmGroups_Utilities_Shown;
             STBStatus.ResumeLayout(false);
             STBStatus.PerformLayout();
             panel1.ResumeLayout(false);

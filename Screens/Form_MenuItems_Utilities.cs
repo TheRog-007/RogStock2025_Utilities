@@ -32,7 +32,6 @@ namespace RogStock2025_Utilities.Screens
      //   bool blnOk = false;
         bool blnLoading = false;
         bool blnShow = true;
-        Pen penTemp;
         //binding sources to link tables to controls
         BindingSource BNSMenuItems = new BindingSource();
 
@@ -187,7 +186,7 @@ namespace RogStock2025_Utilities.Screens
             SqlConnection SQLConn;
             SqlCommand SQLCmdMenuItems;
             SqlCommand SQLCmdGroups;
-            SqlTransaction SQLTransaction;
+            SqlTransaction SQLTrans;
 
             try
             {
@@ -199,10 +198,10 @@ namespace RogStock2025_Utilities.Screens
                     SQLCmdMenuItems = new SqlCommand("DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_MENUITEMS + " WHERE MNU_MenuItemName = '" + this.CMBMNU_MenuItemName.Text + "';", SQLConn);
                     SQLCmdGroups = new SqlCommand("DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_GROUPS + " WHERE GRP_MenuItem = '" + this.CMBMNU_MenuItemName.Text + "';", SQLConn);
                     //start transction
-                    SQLTransaction = SQLConn.BeginTransaction();
+                    SQLTrans = SQLConn.BeginTransaction();
                     //assign commands to the transaction
-                    SQLCmdMenuItems.Transaction = SQLTransaction;
-                    SQLCmdGroups.Transaction = SQLTransaction;
+                    SQLCmdMenuItems.Transaction = SQLTrans;
+                    SQLCmdGroups.Transaction = SQLTrans;
 
                     try
                     {
@@ -212,14 +211,14 @@ namespace RogStock2025_Utilities.Screens
 
                         SQLCmdGroups.CommandType = CommandType.Text;
                         SQLCmdGroups.ExecuteNonQuery();
-                        SQLTransaction.Commit();
+                        SQLTrans.Commit();
 
                         ResetForm("", true);
                         MessageBox.Show("Record Deleted!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
-                        SQLTransaction.Rollback();
+                        SQLTrans.Rollback();
                         MessageBox.Show("Error Deleting Data:\n" + ex.Message, "Delete Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
 
@@ -243,7 +242,7 @@ namespace RogStock2025_Utilities.Screens
 
             SqlConnection SQLConn;
             SqlCommand SQLCmdMenuItems;
-            SqlTransaction SQLTransaction;
+            SqlTransaction SQLTrans;
 
             //commit changes to dataset
             this.BNSMenuItems.EndEdit();
@@ -283,9 +282,9 @@ namespace RogStock2025_Utilities.Screens
                         SQLCmdMenuItems = new SqlCommand("SELECT;", SQLConn);
 
                         //start transction
-                        SQLTransaction = SQLConn.BeginTransaction();
+                        SQLTrans = SQLConn.BeginTransaction();
                         //assign commands to the transaction
-                        SQLCmdMenuItems.Transaction = SQLTransaction;
+                        SQLCmdMenuItems.Transaction = SQLTrans;
 
                         try
                         {
@@ -311,7 +310,7 @@ namespace RogStock2025_Utilities.Screens
 
 
                             //write changes
-                            SQLTransaction.Commit();
+                            SQLTrans.Commit();
                             //clear form dataset
 
                             if (this.BNSMenuItems.Count > 0)
@@ -325,7 +324,7 @@ namespace RogStock2025_Utilities.Screens
                         }
                         catch (Exception ex)
                         {
-                            SQLTransaction.Rollback();
+                            SQLTrans.Rollback();
                             MessageBox.Show("Error Saving Data:\n" + ex.Message, "Save Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
 
@@ -359,6 +358,10 @@ namespace RogStock2025_Utilities.Screens
             Modules.clsData_Utilities.PopulateComboBoxes(this.CMBMNU_MenuItemName, Modules.clsData_Utilities.CNST_STR_MENU_MENUITEMS, "", "", "", "", "", false);
             Modules.clsData_Utilities.PopulateComboBoxes(this.CMBMNU_DisplayWhere, Modules.clsData_Utilities.CNST_STR_MENU_AREAS, "", "", "", "", "", false);
             Modules.clsView_Utilities.UpdateStatusBar(this.STLStatus, "Mode: Edit");
+            //stop form being moved over show menu button
+            this.LocationChanged += Modules.clsView_Utilities.FormLocationChanged;
+            //apply system theme
+            Modules.clsView_Utilities.SetTheme(this, null);
         }
 
         private void CMBMNU_Type_KeyDown(object sender, KeyEventArgs e)

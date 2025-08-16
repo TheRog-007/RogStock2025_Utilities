@@ -175,7 +175,7 @@ namespace RogStock2025_Utilities.Screens
             catch (Exception ex)
             {
                 //Whoops!
-                MessageBox.Show("Error Accessing Theme File!", "File Write Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error Accessing Theme File!", "File Write Error\n\n" + ex.Message, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -460,6 +460,10 @@ namespace RogStock2025_Utilities.Screens
             ResetForm();
             EmbedPreviewForm();
             PreviewChanges(true);
+            //stop form being moved over show menu button
+            this.LocationChanged += Modules.clsView_Utilities.FormLocationChanged;
+            //apply system theme
+            Modules.clsView_Utilities.SetTheme(this, null);
         }
 
         private void CMBControlType_KeyDown(object sender, KeyEventArgs e)

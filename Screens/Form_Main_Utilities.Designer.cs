@@ -1,6 +1,6 @@
 ﻿namespace RogStock2025_Utilities.Screens
 {
-    partial class frmMain_Utilities
+    partial class frmMain
     {
         /// <summary>
         /// Required designer variable.
@@ -32,8 +32,8 @@
             TMRMenu = new System.Windows.Forms.Timer(components);
             BTNShowHide = new Button();
             PANOptions = new Panel();
-            CMBOpenScreens = new ComboBox();
-            label1 = new Label();
+            MNUOpenWindows = new MenuStrip();
+            MNUWindows = new ToolStripMenuItem();
             PANMenu = new Panel();
             MNUMainMenu = new MenuStrip();
             MNUMenu = new ToolStripMenuItem();
@@ -42,10 +42,12 @@
             MNUMenuItems = new ToolStripMenuItem();
             MNUMenuSecurity = new ToolStripMenuItem();
             MNUThemeMaintenance = new ToolStripMenuItem();
+            MNUUserGroups = new ToolStripMenuItem();
             MNULogins = new ToolStripMenuItem();
             MNULoginMaintenance = new ToolStripMenuItem();
             MNUExit = new ToolStripMenuItem();
             PANOptions.SuspendLayout();
+            MNUOpenWindows.SuspendLayout();
             PANMenu.SuspendLayout();
             MNUMainMenu.SuspendLayout();
             SuspendLayout();
@@ -57,9 +59,9 @@
             // 
             // BTNShowHide
             // 
-            BTNShowHide.BackColor = Color.Green;
+            BTNShowHide.BackColor = Color.DarkTurquoise;
             BTNShowHide.FlatAppearance.MouseDownBackColor = Color.LightGreen;
-            BTNShowHide.FlatAppearance.MouseOverBackColor = Color.OliveDrab;
+            BTNShowHide.FlatAppearance.MouseOverBackColor = Color.Blue;
             BTNShowHide.FlatStyle = FlatStyle.Flat;
             BTNShowHide.Location = new Point(0, 0);
             BTNShowHide.Name = "BTNShowHide";
@@ -71,66 +73,59 @@
             // 
             // PANOptions
             // 
-            PANOptions.BackColor = Color.Olive;
-            PANOptions.Controls.Add(CMBOpenScreens);
-            PANOptions.Controls.Add(label1);
+            PANOptions.BackColor = Color.Teal;
+            PANOptions.Controls.Add(MNUOpenWindows);
             PANOptions.Location = new Point(31, 0);
             PANOptions.Name = "PANOptions";
             PANOptions.Size = new Size(178, 59);
             PANOptions.TabIndex = 9;
             // 
-            // CMBOpenScreens
+            // MNUOpenWindows
             // 
-            CMBOpenScreens.BackColor = Color.Olive;
-            CMBOpenScreens.FlatStyle = FlatStyle.Flat;
-            CMBOpenScreens.Font = new Font("Microsoft Sans Serif", 10F);
-            CMBOpenScreens.ForeColor = Color.White;
-            CMBOpenScreens.FormattingEnabled = true;
-            CMBOpenScreens.Location = new Point(13, 29);
-            CMBOpenScreens.Name = "CMBOpenScreens";
-            CMBOpenScreens.Size = new Size(153, 24);
-            CMBOpenScreens.TabIndex = 1;
-            CMBOpenScreens.SelectedIndexChanged += CMBOpenScreens_SelectedIndexChanged;
-            CMBOpenScreens.KeyDown += CMBOpenScreens_KeyDown;
+            MNUOpenWindows.BackColor = Color.SteelBlue;
+            MNUOpenWindows.Items.AddRange(new ToolStripItem[] { MNUWindows });
+            MNUOpenWindows.Location = new Point(0, 0);
+            MNUOpenWindows.Name = "MNUOpenWindows";
+            MNUOpenWindows.Size = new Size(178, 27);
+            MNUOpenWindows.TabIndex = 0;
+            MNUOpenWindows.Text = "menuStrip1";
             // 
-            // label1
+            // MNUWindows
             // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Microsoft Sans Serif", 10F);
-            label1.ForeColor = Color.White;
-            label1.Location = new Point(15, 8);
-            label1.Name = "label1";
-            label1.Size = new Size(99, 17);
-            label1.TabIndex = 0;
-            label1.Text = "Open Screens";
+            MNUWindows.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            MNUWindows.ForeColor = Color.White;
+            MNUWindows.Name = "MNUWindows";
+            MNUWindows.Size = new Size(122, 23);
+            MNUWindows.Text = "Open Windows";
             // 
             // PANMenu
             // 
-            PANMenu.BackColor = Color.Olive;
+            PANMenu.BackColor = Color.Teal;
             PANMenu.Controls.Add(MNUMainMenu);
             PANMenu.Location = new Point(208, 0);
             PANMenu.Name = "PANMenu";
-            PANMenu.Size = new Size(250, 59);
+            PANMenu.Size = new Size(186, 59);
             PANMenu.TabIndex = 10;
             // 
             // MNUMainMenu
             // 
+            MNUMainMenu.BackColor = Color.SteelBlue;
             MNUMainMenu.BackgroundImageLayout = ImageLayout.None;
             MNUMainMenu.Items.AddRange(new ToolStripItem[] { MNUMenu, MNULogins, MNUExit });
             MNUMainMenu.Location = new Point(0, 0);
             MNUMainMenu.Name = "MNUMainMenu";
-            MNUMainMenu.Size = new Size(250, 27);
+            MNUMainMenu.Size = new Size(186, 27);
             MNUMainMenu.TabIndex = 0;
             MNUMainMenu.Text = "menuStrip1";
-            MNUMainMenu.ItemClicked += MNUMainMenu_ItemClicked;
             // 
             // MNUMenu
             // 
-            MNUMenu.DropDownItems.AddRange(new ToolStripItem[] { MNUSections, MNUGroups, MNUMenuItems, MNUMenuSecurity, MNUThemeMaintenance });
+            MNUMenu.DropDownItems.AddRange(new ToolStripItem[] { MNUSections, MNUGroups, MNUMenuItems, MNUMenuSecurity, MNUThemeMaintenance, MNUUserGroups });
             MNUMenu.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             MNUMenu.ForeColor = Color.White;
             MNUMenu.Name = "MNUMenu";
             MNUMenu.Size = new Size(58, 23);
+            MNUMenu.Tag = "frmSections";
             MNUMenu.Text = "Menu";
             // 
             // MNUSections
@@ -138,36 +133,51 @@
             MNUSections.BackgroundImageLayout = ImageLayout.None;
             MNUSections.DisplayStyle = ToolStripItemDisplayStyle.Text;
             MNUSections.ForeColor = Color.White;
+            MNUSections.ImageScaling = ToolStripItemImageScaling.None;
             MNUSections.Name = "MNUSections";
-            MNUSections.Size = new Size(212, 24);
+            MNUSections.Size = new Size(249, 24);
+            MNUSections.Tag = "frmSections_Utilities";
             MNUSections.Text = "Sections";
             // 
             // MNUGroups
             // 
             MNUGroups.ForeColor = Color.White;
             MNUGroups.Name = "MNUGroups";
-            MNUGroups.Size = new Size(212, 24);
+            MNUGroups.Size = new Size(249, 24);
+            MNUGroups.Tag = "frmGroups_Utilities";
             MNUGroups.Text = "Groups";
             // 
             // MNUMenuItems
             // 
             MNUMenuItems.ForeColor = Color.White;
             MNUMenuItems.Name = "MNUMenuItems";
-            MNUMenuItems.Size = new Size(212, 24);
+            MNUMenuItems.Size = new Size(249, 24);
+            MNUMenuItems.Tag = "frmMenuItems_Utilities";
             MNUMenuItems.Text = "Menu Items";
             // 
             // MNUMenuSecurity
             // 
             MNUMenuSecurity.ForeColor = Color.White;
             MNUMenuSecurity.Name = "MNUMenuSecurity";
-            MNUMenuSecurity.Size = new Size(212, 24);
+            MNUMenuSecurity.Size = new Size(249, 24);
+            MNUMenuSecurity.Tag = "frmMenuSecurity_Utilities";
             MNUMenuSecurity.Text = "Menu Security";
             // 
             // MNUThemeMaintenance
             // 
+            MNUThemeMaintenance.ForeColor = Color.White;
             MNUThemeMaintenance.Name = "MNUThemeMaintenance";
-            MNUThemeMaintenance.Size = new Size(212, 24);
+            MNUThemeMaintenance.Size = new Size(249, 24);
+            MNUThemeMaintenance.Tag = "frmThemeMaintenance_Utilities";
             MNUThemeMaintenance.Text = "Theme Maintenance";
+            // 
+            // MNUUserGroups
+            // 
+            MNUUserGroups.ForeColor = Color.White;
+            MNUUserGroups.Name = "MNUUserGroups";
+            MNUUserGroups.Size = new Size(249, 24);
+            MNUUserGroups.Tag = "frmUserGroups_Utilities";
+            MNUUserGroups.Text = "User Groups Maintenance";
             // 
             // MNULogins
             // 
@@ -183,6 +193,7 @@
             MNULoginMaintenance.ForeColor = Color.White;
             MNULoginMaintenance.Name = "MNULoginMaintenance";
             MNULoginMaintenance.Size = new Size(204, 24);
+            MNULoginMaintenance.Tag = "frmLoginMaintenance_Utilities";
             MNULoginMaintenance.Text = "Login Maintenance";
             // 
             // MNUExit
@@ -194,7 +205,7 @@
             MNUExit.Text = "Exit";
             MNUExit.Click += MNUExit_Click;
             // 
-            // frmMain_Utilities
+            // frmMain
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -206,12 +217,14 @@
             MainMenuStrip = MNUMainMenu;
             Margin = new Padding(4, 3, 4, 3);
             MaximizeBox = false;
-            Name = "frmMain_Utilities";
+            Name = "frmMain";
             Text = "RogStock 2025 - Utilities";
             FormClosing += frmMain_FormClosing;
             Load += frmMain_Load;
             PANOptions.ResumeLayout(false);
             PANOptions.PerformLayout();
+            MNUOpenWindows.ResumeLayout(false);
+            MNUOpenWindows.PerformLayout();
             PANMenu.ResumeLayout(false);
             PANMenu.PerformLayout();
             MNUMainMenu.ResumeLayout(false);
@@ -224,8 +237,6 @@
         private System.Windows.Forms.Timer TMRMenu;
         private Button BTNShowHide;
         private Panel PANOptions;
-        private ComboBox CMBOpenScreens;
-        private Label label1;
         private Panel PANMenu;
         private MenuStrip MNUMainMenu;
         private ToolStripMenuItem MNUMenu;
@@ -237,5 +248,8 @@
         private ToolStripMenuItem MNUMenuSecurity;
         private ToolStripMenuItem MNULoginMaintenance;
         private ToolStripMenuItem MNUThemeMaintenance;
+        private ToolStripMenuItem MNUUserGroups;
+        private MenuStrip MNUOpenWindows;
+        private ToolStripMenuItem MNUWindows;
     }
 }

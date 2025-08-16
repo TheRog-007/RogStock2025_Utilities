@@ -62,7 +62,7 @@ namespace RogStock2025_Utilities.Screens
             }
             catch (Exception ex)
             {
-                MessageBox.Show("error");
+                MessageBox.Show("error\n\n" + ex.Message);
             }
 
             SQLConn.Dispose();

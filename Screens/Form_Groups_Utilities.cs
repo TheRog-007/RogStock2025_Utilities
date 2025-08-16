@@ -25,14 +25,14 @@ using static System.Net.Mime.MediaTypeNames;
 
   Deletes will need to delete from groups and usergroups
 
-
 */
+
 namespace RogStock2025_Utilities.Screens
 {
     public partial class frmGroups_Utilities : Form
     {
         bool blnNew = false;
-        bool blnLoading = false;
+        bool blnLoading = true;
         Pen penTemp;
 
         public frmGroups_Utilities()
@@ -59,13 +59,15 @@ namespace RogStock2025_Utilities.Screens
 
             //reset form
             this.CMBGRP_Group.Text = "";
-            //load users comnbo with current users
+            //load users comnbo with current groups
             Modules.clsData_Utilities.PopulateComboBoxes(this.CMBGRP_Group, Modules.clsData_Utilities.CNST_STR_MENU_GROUPS, "GRP_Group", "", "", "", "", true);
             Modules.clsView_Utilities.UpdateStatusBar(this.STLStatus, "Mode: Edit");
             Modules.clsView_Utilities.ResetTree(this.TVMenuItems.Nodes[0]);
             Modules.clsView_Utilities.ResetTree(this.TVMenuItems_old.Nodes[0]);
             blnNew = false;
             this.TXTHidden.Text = "";
+            //collapse tree
+            this.TVMenuItems.CollapseAll();
         }
 
 
@@ -84,7 +86,7 @@ namespace RogStock2025_Utilities.Screens
 
             SqlConnection SQLConn;
             SqlCommand SQLCmd;
-            SqlTransaction SQLTransaction = null;
+            SqlTransaction SQLTrans = null;
             bool blnFound = false;
             List<string> lstMenuItems = new List<string>();
 
@@ -144,12 +146,12 @@ namespace RogStock2025_Utilities.Screens
                 {
                     SQLConn.Open();
                     SQLCmd = SQLConn.CreateCommand();
-                    SQLTransaction = SQLConn.BeginTransaction();
-                    SQLCmd.Transaction = SQLTransaction;
+                    SQLTrans = SQLConn.BeginTransaction();
+                    SQLCmd.Transaction = SQLTrans;
 
                     if (!blnNew)
                     {
-                        //for quickness DELETE group and re-create from comboxo and treeview
+                        //for quickness DELETE group and re-create from combobox and treeview
                         SQLCmd.CommandText = "DELETE" + Modules.clsData_Utilities.CNST_STR_MENU_GROUPS + " WHERE GRP_Group = '" + this.CMBGRP_Group.Text + "';";
                         SQLCmd.ExecuteNonQuery();
                     }
@@ -165,7 +167,7 @@ namespace RogStock2025_Utilities.Screens
                         SQLCmd.ExecuteNonQuery();
                     }
 
-                    SQLTransaction.Commit();
+                    SQLTrans.Commit();
                     //reset form and update menuitem combobox
                     ResetForm("", true);
                     MessageBox.Show("Record Saved!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -175,9 +177,9 @@ namespace RogStock2025_Utilities.Screens
             }
             catch (Exception ex)
             {
-                if (SQLTransaction.Connection != null)
+                if (SQLTrans.Connection != null)
                 {
-                    SQLTransaction.Rollback();
+                    SQLTrans.Rollback();
                 }
 
                 MessageBox.Show("Error Saving Data:\n\n" + ex.Message, "Save Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -194,8 +196,8 @@ namespace RogStock2025_Utilities.Screens
             */
 
             SqlConnection SQLConn;
-            SqlCommand SQLCmdLogin;
-            SqlTransaction SQLTransaction;
+            SqlCommand SQLCmd;
+            SqlTransaction SQLTrans; ;
 
             if (blnNew)
             {
@@ -210,29 +212,29 @@ namespace RogStock2025_Utilities.Screens
                 {
                     SQLConn.Open();
                     //start transction
-                    SQLTransaction = SQLConn.BeginTransaction();
+                    SQLTrans = SQLConn.BeginTransaction();
 
                     try
                     {
-                        SQLCmdLogin = new SqlCommand("DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_GROUPS + " WHERE GRP_Group = '" + this.CMBGRP_Group.Text + "';", SQLConn);
+                        SQLCmd = new SqlCommand("DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_GROUPS + " WHERE GRP_Group = '" + this.CMBGRP_Group.Text + "';", SQLConn);
                         //assign commands to the transaction
-                        SQLCmdLogin.Transaction = SQLTransaction;
+                        SQLCmd.Transaction = SQLTrans;
                         //delete groups
-                        SQLCmdLogin.ExecuteNonQuery();
-                        SQLCmdLogin = new SqlCommand("DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_USERSGROUPS + " WHERE USRGRP_Group = '" + this.CMBGRP_Group.Text + "';", SQLConn);
+                        SQLCmd.ExecuteNonQuery();
+                        SQLCmd.CommandText = "DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_USERGROUPS + " WHERE USRGRP_Group = '" + this.CMBGRP_Group.Text + "';";
                         //delete from usersgroups
-                        SQLCmdLogin.ExecuteNonQuery();
+                        SQLCmd.ExecuteNonQuery();
 
                         //write changes
-                        SQLTransaction.Commit();
+                        SQLTrans.Commit();
                         ResetForm("", false);
                         MessageBox.Show("Record Deleted!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
-                        if (SQLTransaction.Connection != null)
+                        if (SQLTrans.Connection != null)
                         {
-                            SQLTransaction.Rollback();
+                            SQLTrans.Rollback();
                         }
                         MessageBox.Show("Error Deleting Data:\n" + ex.Message, "Delete Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
@@ -247,6 +249,47 @@ namespace RogStock2025_Utilities.Screens
             {
                 //Whoops!
                 MessageBox.Show("Error Accessing Database:\n" + ex.Message, "Delete Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void CheckChildNodes(TreeNode ndeWhat)
+        {
+            /*
+              Created 08/01/2025 By Roger Williams
+
+              if user checks a tree item checks if "group" e.g. reports and if so checks all
+              child nodes
+
+              "group" nodes have no tag id
+
+              Note: also DEselects as child nodes checked is set too e.node.checked
+
+              VARS
+
+              ndeWhat   - tree node to check
+            */
+
+            //check not root
+            //            if (ndeWhat.Text == this.TVMenuItems.Nodes[0].Text)
+            //            {
+            //                ndeWhat.Checked = false;
+            //          }
+            //           else
+            //           {
+
+            if (ndeWhat.Text != this.TVMenuItems.Nodes[0].Text)
+            {
+                //check if "group" node
+                if (ndeWhat.Tag == null)
+                {
+                    ndeWhat.Parent.Checked = ndeWhat.Checked;
+
+                    //iterate through each node setting the checked setting to ndewhat.checked
+                    foreach (TreeNode ndeTemp in ndeWhat.Nodes)
+                    {
+                        ndeTemp.Checked = ndeWhat.Checked;
+                    }
+                }
             }
         }
 
@@ -380,16 +423,24 @@ namespace RogStock2025_Utilities.Screens
                     }
                     else
                     {
+                        //uncheck whole tree
+                        Modules.clsView_Utilities.UnCheckAll(this.TVMenuItems.Nodes[0]);
+                        Modules.clsView_Utilities.UnCheckAll(this.TVMenuItems_old.Nodes[0]);
+                        //reset checkboxes
+                        Modules.clsView_Utilities.ResetTree(this.TVMenuItems.Nodes[0]);
+                        Modules.clsView_Utilities.ResetTree(this.TVMenuItems_old.Nodes[0]);
+
                         foreach (DataRow DARTemp in DSTLOTMenuItems.Tables[Modules.clsData_Utilities.CNST_STR_MENU_GROUPS].Rows)
                         {
                             //select in both treeviews
-                            Modules.clsView_Utilities.FindValueInTreeAndCheck(this.TVMenuItems.Nodes[0],DARTemp["GRP_MenuItem"].ToString());
+                            Modules.clsView_Utilities.FindValueInTreeAndCheck(this.TVMenuItems.Nodes[0], DARTemp["GRP_MenuItem"].ToString());
                             Modules.clsView_Utilities.FindValueInTreeAndCheck(this.TVMenuItems_old.Nodes[0], DARTemp["GRP_MenuItem"].ToString());
                         }
-
                     }
                     //set hidden textbox to stop double loading on combobox leave event
                     this.TXTHidden.Text = this.CMBGRP_Group.Text;
+                    //check if all items in group checked
+                    Modules.clsView_Utilities.CheckAllGroup(this.TVMenuItems.Nodes[0]);
                 }
             }
             catch (Exception ex)
@@ -427,6 +478,12 @@ namespace RogStock2025_Utilities.Screens
 
         private void BTNDelete_Click(object sender, EventArgs e)
         {
+            if (Modules.clsData_Utilities.CheckGroupExists(this.CMBGRP_Group.Text) == false)
+            {
+                MessageBox.Show("No Data To Erase!", "Cannot Erase Nothing", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation);
+                return;
+            }
+
             if (blnNew)
             {
                 if (MessageBox.Show("Delete Record?", "Erase Data", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.No)
@@ -441,7 +498,7 @@ namespace RogStock2025_Utilities.Screens
                     return;
                 }
             }
-            //delete user
+            //delete group
             DeleteRecord();
         }
 
@@ -454,6 +511,10 @@ namespace RogStock2025_Utilities.Screens
             penTemp = new Pen(Color.Black, 1);
             penTemp.Color = Color.Black;
             PopulateTree();
+            //stop form being moved over show menu button
+            this.LocationChanged += Modules.clsView_Utilities.FormLocationChanged;
+            //apply system theme
+            Modules.clsView_Utilities.SetTheme(this, null);
         }
 
         private void CMBGroups_KeyDown(object sender, KeyEventArgs e)
@@ -548,6 +609,13 @@ namespace RogStock2025_Utilities.Screens
 
         private void CMBGRP_Group_SelectedIndexChanged(object sender, EventArgs e)
         {
+            /*
+              Created 08/07/2025 By Roger Williams
+
+              checks if user decides to create a new group yet the name entered already exists 
+
+            */
+
             if (this.CMBGRP_Group.Text.Length != 0)
             {
                 if (blnNew)
@@ -566,6 +634,73 @@ namespace RogStock2025_Utilities.Screens
                     LoadRecord();
                 }
             }
+        }
+
+        private void TVMenuItems_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
+        {
+            /*
+              Created 08/01/2025 By Roger Williams
+
+              if user checks a tree item checks if "group" e.g. reports and if so checks all
+              child nodes
+
+              Note: also DEselects as child nodes checked is set too e.node.checked
+
+            */
+
+            if (e.Node.Checked)
+            {
+
+                if (e.Node.Tag != null)
+                {
+                    Modules.clsView_Utilities.CheckGroupFromChild(e.Node);
+                    return;  //need to return to avoid enless loops!
+                }
+
+                if (e.Node.Nodes.Count != 0)
+                {
+                    Modules.clsView_Utilities.CheckGroup(e.Node);
+
+                    if (e.Node.Nodes[0].Nodes.Count != 0)
+                    {
+                        Modules.clsView_Utilities.CheckGroup(e.Node.Nodes[0]);
+                    }
+                }
+            }
+            else
+            { 
+                if (e.Node.Tag != null)
+                {
+                    Modules.clsView_Utilities.UnCheckGroup(e.Node);
+                    return;
+                }
+
+                if (e.Node.Nodes.Count != 0)
+                {
+                    Modules.clsView_Utilities.UnCheckGroup(e.Node);
+
+                    if (e.Node.Nodes[0].Nodes.Count != 0)
+                    {
+                        Modules.clsView_Utilities.UnCheckGroup(e.Node.Nodes[0]);
+                    }
+                }
+            }
+        }
+
+
+        private void TVMenuItems_AfterCheck(object sender, TreeViewEventArgs e)
+        {
+
+        }
+
+        private void TVMenuItems_DrawNode(object sender, DrawTreeNodeEventArgs e)
+        {
+
+        }
+
+        private void frmGroups_Utilities_Shown(object sender, EventArgs e)
+        {
+            blnLoading = false;
         }
     }
 }

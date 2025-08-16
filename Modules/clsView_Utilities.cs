@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Net.NetworkInformation;
+using System.Reflection;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 /*
@@ -21,11 +22,11 @@ namespace RogStock2025_Utilities.Modules
         //list used to store theme colours
         static string[,,] aryThemeColours = new string[51, 51, 51];
         static int intAryPos = 1;
-        static Form frmMain = null;
+        static Form frmMainForm = null;
 
         //used for readonly datagrid columns
         public static Color CNST_INT_READONLYCOLUMNSCOLOUR = Color.LightGray; // .DarkGray;
-        public static string CNST_STR_OPENFORMSCONTROL = "CMBOpenScreens";
+        public static string CNST_STR_OPENFORMSCONTROL = "MNUOpenWindows";
 
         //list of colours used by theme maintenance and colour palette forms
 
@@ -177,25 +178,25 @@ namespace RogStock2025_Utilities.Modules
             /// Gets the border color to use with a 
             /// System.Windows.Forms.ToolStripMenuItem.
             /// </summary>
-            public override Color MenuItemBorder => Color.DarkGreen;
+            public override Color MenuItemBorder => Color.SkyBlue;
 
             /// <summary>
             /// Gets the starting color of the gradient used when the 
             /// System.Windows.Forms.ToolStripMenuItem is selected.
             /// </summary>
-            public override Color MenuItemSelectedGradientBegin => Color.DarkGreen; // Silver;
+            public override Color MenuItemSelectedGradientBegin => Color.SkyBlue; // Silver;
 
             /// <summary>
             /// Gets the end color of the gradient used when the 
             /// System.Windows.Forms.ToolStripMenuItem is selected.
             /// </summary>
-            public override Color MenuItemSelectedGradientEnd => Color.DarkGreen;
+            public override Color MenuItemSelectedGradientEnd => Color.SkyBlue;
 
             /// <summary>
             /// Gets the solid background color of the 
             /// System.Windows.Forms.ToolStripDropDown.
             /// </summary>
-            public override Color ToolStripDropDownBackground => Color.Olive;
+            public override Color ToolStripDropDownBackground => Color.DarkCyan;
 
             /// <summary>
             /// Gets the starting color of the gradient used in the image 
@@ -240,6 +241,31 @@ namespace RogStock2025_Utilities.Modules
             }
 
             return intNum;
+        }
+
+        public static void ShowForm(string strWhat)
+        {
+            /*
+
+                Created 07/08/2025 By Roger Williams
+           
+                Shows form
+            
+
+                VARS
+
+                strWhat  - form caption of form to show
+
+            */
+
+            foreach (Form frmTemp in Application.OpenForms)
+            {
+                if (frmTemp.Text == strWhat)
+                {
+                    frmTemp.BringToFront();
+                    break;
+                }
+            }
         }
 
 
@@ -299,7 +325,7 @@ namespace RogStock2025_Utilities.Modules
             catch (Exception ex)
             {
                 //Whoops!
-                MessageBox.Show("Error Accessing Theme File!", "File Read Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Error Accessing Theme File!\n\n" + ex.Message, "File Read Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -332,7 +358,7 @@ namespace RogStock2025_Utilities.Modules
                    "test" array to preview changes 
 
             */
-
+            
             List<Control> lstMainControls = frmWhere.Controls.Cast<Control>().ToList(); //gets all controls in frmWhere into a list  
             List<Control> lstTemp = new List<Control>(); //used to search list for control types this handles search results
             Dictionary<string, string> dictPropertyColours = new Dictionary<string, string>(); //used to hold control colour properties for processing
@@ -364,7 +390,6 @@ namespace RogStock2025_Utilities.Modules
 
                  */
 
-             //   DataGridView DGVTemp = null;
                 Color clrSelectedColour = Color.FromName(strColour); //get passed colour
 
                 switch (strWhat)
@@ -372,11 +397,15 @@ namespace RogStock2025_Utilities.Modules
                     case "ColumnHeadersDefaultCellStyle":
                         if (strProperty == "BackColor")
                         {
+                            //need to set this boolean variable to false to use custom column header colours
+                            ((DataGridView)frmFrom.Controls[strName]).EnableHeadersVisualStyles = false;
                             ((DataGridView)frmFrom.Controls[strName]).ColumnHeadersDefaultCellStyle.BackColor = clrSelectedColour;
                         }
 
                         if (strProperty == "ForeColor")
                         {
+                            //need to set this boolean variable to false to use custom column header colours
+                            ((DataGridView)frmFrom.Controls[strName]).EnableHeadersVisualStyles = false;
                             ((DataGridView)frmFrom.Controls[strName]).ColumnHeadersDefaultCellStyle.ForeColor = clrSelectedColour;
                         }
 
@@ -443,6 +472,19 @@ namespace RogStock2025_Utilities.Modules
                         {
                             ((DataGridView)frmFrom.Controls[strName]).RowsDefaultCellStyle.ForeColor = clrSelectedColour;
                         }
+
+                        break;
+                    case "RowHeadersDefaultCellStyle":
+                        if (strProperty == "BackColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).RowHeadersDefaultCellStyle.BackColor = clrSelectedColour;
+                        }
+
+                        if (strProperty == "ForeColor")
+                        {
+                            ((DataGridView)frmFrom.Controls[strName]).RowHeadersDefaultCellStyle.ForeColor = clrSelectedColour;
+                        }
+
 
                         break;
                     case "ToolStripStatusLabel":
@@ -576,6 +618,15 @@ namespace RogStock2025_Utilities.Modules
                         {
                             ApplyToControl("RowsDefaultCellStyle", ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
                         }
+
+
+                        //get default row select colours
+                        GetFromArray("RowHeadersDefaultCellStyle");
+
+                        foreach (var elTemp in dictPropertyColours)
+                        {
+                            ApplyToControl("RowHeadersDefaultCellStyle", ctlMain.Name, elTemp.Key, elTemp.Value, frmWhere, null);
+                        }
                         break;
                     case "GroupBox":
                         GetFromArray(ctlMain.GetType().Name);
@@ -687,6 +738,11 @@ namespace RogStock2025_Utilities.Modules
         public static void RemoveFromOpenForms(string strText)
         {
             /*
+             Modified 07/08/2025 By Roger Williams
+            
+             Now uses menu form open forms
+  
+            
              Created 10/03/2025 By Roger Williams
          
              remove from open forms combobox on the main form
@@ -701,25 +757,29 @@ namespace RogStock2025_Utilities.Modules
             */
 
             Control[] aryTemp;
-            ComboBox CMBTemp = null;
-           
-            aryTemp = frmMain.Controls.Find(CNST_STR_OPENFORMSCONTROL, true);
-            //TSCMBOpenForms
+            ToolStripMenuItem MNUWindows = null;
+            object objTemp = null;
+
+            aryTemp = frmMainForm.Controls.Find(CNST_STR_OPENFORMSCONTROL, true);
+
             foreach (Control ctlTemp in aryTemp)
             {
                 if (ctlTemp != null)
                 {
-                    CMBTemp = (ComboBox)ctlTemp;
-                    //remove if already exists
-                    CMBTemp.Items.Remove(strText);
-                    CMBTemp.Sorted = true;
-                    CMBTemp.Update();
+                    //get MNUWindows
+                    objTemp = ((MenuStrip)ctlTemp).Items[0];
+                    MNUWindows = (ToolStripMenuItem)objTemp;
+                    MNUWindows.DropDownItems.Remove(MNUWindows.DropDownItems[strText]);
                 }
             }
         }
         public static void AddToOpenForms(string strText)
         {
-            /*
+            /*     
+             Modified 07/08/2025 By Roger Williams
+            
+             Now uses menu form open forms
+
              Created 10/03/2025 By Roger Williams
          
              stores form name in open forms combobox on the main form
@@ -734,36 +794,125 @@ namespace RogStock2025_Utilities.Modules
             */
 
             Control[] aryTemp;
-            ComboBox CMBTemp = null;
-       
-            aryTemp = frmMain.Controls.Find(CNST_STR_OPENFORMSCONTROL, true);
-            //TSCMBOpenForms
+            ToolStripMenuItem MNUTemp = null;
+            ToolStripMenuItem MNUWindows = null;
+
+            object objTemp = null;
+
+            aryTemp = frmMainForm.Controls.Find(CNST_STR_OPENFORMSCONTROL, true);
+
             foreach (Control ctlTemp in aryTemp)
             {
                 if (ctlTemp != null)
                 {
-                    CMBTemp = (ComboBox)ctlTemp;
-                    //remove if already exists
-                    CMBTemp.Items.Remove(strText);
-                    CMBTemp.Items.Add(strText);
-                    CMBTemp.Sorted = true;
+                    //get MNUWindows
+                    objTemp = ((MenuStrip)ctlTemp).Items[0]; //.DropDownItems[0];
+                    MNUWindows = (ToolStripMenuItem)objTemp;
+
+                    //make sure not adding duplicate
+                    if (MNUWindows.DropDownItems.IndexOfKey(strText) != -1)
+                    {
+                        return;
+                    }
+                    else
+                    {
+                        //create menu item
+                        MNUTemp = new ToolStripMenuItem();
+                        MNUTemp.Text = strText;
+                        MNUTemp.Name = strText;
+                        MNUTemp.BackColor = Color.CadetBlue;
+                        MNUTemp.ForeColor = Color.White;
+                        MNUTemp.Font = new Font("Segoe UI",10,FontStyle.Bold);
+                        MNUTemp.Click += ((frmMain)frmMainForm).WindowMenuClickEvent;
+                        //add menu item      
+                        MNUWindows.DropDownItems.Add(MNUTemp);
+                    }
                 }
             }
-
-         
         }
 
         public static void OpenForm(string strWhat)
         {
+            ///*
+            //   Created 17/02/2025 By Roger Williams
+
+            //   opens form adds to open forms combobox sets as MDI child
+
+            //*/
+
+            //Form frmTemp = null;
+            //Button BTNTemp = null;
+
+            ////first make sure form not already open
+            //foreach (Form frmFind in Application.OpenForms)
+            //{
+            //    if (frmFind.Text == strWhat)
+            //    {
+            //        return;
+            //    }
+            //}
+
+            //switch (strWhat)
+            //{
+            //    case "Sections":
+            //        frmTemp = new frmSections_Utilities();
+            //        break;
+
+            //    case "Groups":
+            //        frmTemp = new frmGroups_Utilities();
+            //        break;
+
+            //    case "Menu Items":
+            //        frmTemp= new frmMenuItems_Utilities();
+            //        break;
+            //    case "Menu Security":
+            //        frmTemp= new frmMenuSecurity_Utilities();
+            //        break;
+            //    case "Login Maintenance":
+            //        frmTemp = new frmLoginMaintenance();
+            //        break;
+            //    case "User Groups Maintenance":
+            //        frmTemp = new frmUserGroups();
+            //        break;
+            //    case "Theme Maintenance":
+            //        frmTemp = new frmThemeMaintenance();
+            //        break;
+            //}
+
+            //if (frmTemp != null)
+            //{
+            //    if (frmMainForm == null)
+            //    {
+            //        frmMainForm = Application.OpenForms["frmMain_Utilities"];
+            //    }
+
+            //    if (frmMainForm != null)
+            //    {
+            //        frmTemp.MdiParent = frmMainForm;
+            //        //add to open form combobox
+            //        AddToOpenForms(frmTemp.Text);
+            //        BTNTemp = (Button)frmMainForm.Controls["BTNShowHide"];
+            //        BTNTemp.PerformClick();
+            //    }
+            //    //position form
+            //    frmTemp.StartPosition = FormStartPosition.Manual;
+            //    frmTemp.Left = 50;
+            //    frmTemp.Top = 5;
+            //    frmTemp.Visible = true;
+            //    SetTheme(frmTemp, aryThemeColours);
+            //}
+
+
             /*
-               Created 17/02/2025 By Roger Williams
+   Created 17/02/2025 By Roger Williams
 
-               opens form adds to open forms combobox sets as MDI child
+   opens form adds to open forms combobox sets as MDI child
 
-            */
-       
+*/
+
             Form frmTemp = null;
             Button BTNTemp = null;
+            string strTemp = String.Empty;
 
             //first make sure form not already open
             foreach (Form frmFind in Application.OpenForms)
@@ -774,45 +923,47 @@ namespace RogStock2025_Utilities.Modules
                 }
             }
 
-            switch (strWhat)
+            //get main form
+            if (frmMainForm == null)
             {
-                case "Sections":
-                    frmTemp = new frmSections_Utilities();
-                    break;
+                frmMainForm = Application.OpenForms["frmMain"];
+            }
 
-                case "Groups":
-                    frmTemp = new frmGroups_Utilities();
-                    break;
+            //if for some bizarre reason the main form is not open (??)
+            if (frmMainForm == null)
+            {
+                return;
+            }
 
-                case "Menu Items":
-                    frmTemp= new frmMenuItems_Utilities();
-                    break;
-                case "Menu Security":
-                    frmTemp= new frmMenuSecurity_Utilities();
-                    break;
-                case "Login Maintenance":
-                    frmTemp = new frmLoginMaintenance();
-                    break;
-                case "Theme Maintenance":
-                    frmTemp = new frmThemeMaintenance();
-                    break;
+            //get forms 
+            //Note: need to pass an existing form e.g. frmMain as type NOT Form
+            foreach (Type formType in Assembly.GetAssembly(typeof(frmMain)).GetTypes())
+            {
+                //Select only the application forms 
+                if (formType.BaseType != null)
+                {
+                    if (formType.BaseType.ToString().ToUpper().Contains("SYSTEM.WINDOWS.FORMS.FORM"))
+                    {
+                        //get JUST the form name
+                        strTemp = formType.Name.ToString();
+
+                        if (strTemp == strWhat)
+                        {
+                            //create form object from formType 
+                            frmTemp = (Form)Activator.CreateInstance(formType);
+                            break;
+                        }
+                    }
+                }
             }
 
             if (frmTemp != null)
             {
-                if (frmMain == null)
-                {
-                    frmMain = Application.OpenForms["frmMain_Utilities"];
-                }
-
-                if (frmMain != null)
-                {
-                    frmTemp.MdiParent = frmMain;
-                    //add to open form combobox
-                    AddToOpenForms(frmTemp.Text);
-                    BTNTemp = (Button)frmMain.Controls["BTNShowHide"];
-                    BTNTemp.PerformClick();
-                }
+                frmTemp.MdiParent = frmMainForm;
+                //add to open form menu
+                AddToOpenForms(frmTemp.Text);
+                BTNTemp = (Button)frmMainForm.Controls["BTNShowHide"];
+                BTNTemp.PerformClick();
                 //position form
                 frmTemp.StartPosition = FormStartPosition.Manual;
                 frmTemp.Left = 50;
@@ -838,9 +989,9 @@ namespace RogStock2025_Utilities.Modules
 
             List<string> lstNodes = new List<string>();
 
-            void CheckAllChildren(TreeNode ndeParent)
+            void CheckAllChildren(TreeNode ndeNewParent)
             {
-                foreach (TreeNode ndeTemp in ndeParent.Nodes)
+                foreach (TreeNode ndeTemp in ndeNewParent.Nodes)
                 {
 
                     if (ndeTemp.Tag != null)
@@ -896,6 +1047,228 @@ namespace RogStock2025_Utilities.Modules
             return lstTemp;
         }
 
+        public static void CheckAllGroup(TreeNode ndeParent)
+        {
+            /*
+               Created 01/08/2025 By Roger Williams
+
+               Checks if all nodes in group e.g. forms are checked if so checks children
+
+               VARS
+
+               ndeParent        - parent node (need to filter for type node contents e.g. form)
+
+            */
+
+            int intNum = 0;
+            TreeNode ndeGroup = null;
+
+            foreach (TreeNode ndeTemp in ndeParent.Nodes)
+            {
+                foreach (TreeNode ndeType in ndeTemp.Nodes)
+                {
+                    //first check if top level (type) is checked if so check all children
+                    if (ndeType.Checked)
+                    {
+                        //check children
+
+                        foreach (TreeNode ndeChild in ndeType.Nodes)
+                        {
+                            ndeChild.Checked = true;
+                        }
+                    }
+                    else
+                    {
+                            //now check if all child nodes checked if so checks parent
+                            ndeGroup = ndeType;
+                            intNum = 0;
+
+                            foreach (TreeNode ndeChild in ndeType.Nodes)
+                            {
+                                if (ndeChild.Tag != null)
+                                {
+                                    if (ndeChild.Checked)
+                                    {
+                                        intNum++;
+                                    }
+                                }
+                            }
+
+                            if (intNum == ndeGroup.Nodes.Count)
+                            {
+                                //check parent i.e. type e.g. Form
+                                ndeGroup.Checked = true;
+                            }
+                    }
+                }
+            }
+        }
+
+        public static void UnCheckAllGroup(TreeNode ndeParent)
+        {
+            /*
+               Created 01/08/2025 By Roger Williams
+
+               UnChecks/checks children if all group e.g. forms is unchecked 
+
+               VARS
+
+               ndeParent    - parent node (need to filter for type node contents e.g. form)
+
+            */
+
+            TreeNode ndeGroup = null;
+            int intNum = 0;
+
+            foreach (TreeNode ndeTemp in ndeParent.Nodes)
+            {
+                foreach (TreeNode ndeType in ndeTemp.Nodes)
+                {
+                    //first check if top level (type) is checked if so check all children
+                    if (ndeType.Checked)
+                    {
+                        ndeTemp.Checked = false;
+
+                        //check children
+                        ndeGroup = ndeType;
+                        intNum = 0;
+
+                        foreach (TreeNode ndeChild in ndeType.Nodes)
+                        {
+                            ndeChild.Checked = false;
+                        }
+                    }
+                    else
+                    {
+                        //first check if top level (type) is unchecked if so uncheck all children
+                        {
+                            //check children
+                            foreach (TreeNode ndeChild in ndeType.Nodes)
+                            {
+                                ndeChild.Checked = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        public static void UnCheckAll(TreeNode ndeParent)
+        {
+            /*
+               Created 01/08/2025 By Roger Williams
+
+               UnChecks everything!
+
+               VARS
+
+               ndeParent    - root node
+
+            */
+
+            ndeParent.Checked = false;
+
+            foreach (TreeNode ndeTemp in ndeParent.Nodes)
+            {
+                foreach (TreeNode ndeType in ndeTemp.Nodes)
+                {
+                    //first check if top level (type) is checked if so check all children
+                    ndeType.Checked = false;
+                    
+                    //now uncheck if all child nodes
+                    foreach (TreeNode ndeChild in ndeType.Nodes)
+                    {
+                        ndeChild.Checked = false;
+                    }
+                }
+            }
+        }
+
+        public static void CheckGroup(TreeNode ndeParent)
+        {
+            /*
+               Created 01/08/2025 By Roger Williams
+
+               Checks if all nodes in group e.g. forms are checked if so checks children
+
+               VARS
+
+               ndeParent        - parent node (need to filter for type node contents e.g. form)
+
+            */
+
+            TreeNode ndeGroup = null;
+
+            //check if has no tag if so is type
+            if (ndeParent.Tag == null)
+            {
+                foreach (TreeNode ndeType in ndeParent.Nodes)
+                {
+                    ndeType.Checked = true;
+                }
+            }
+        }
+
+        public static void CheckGroupFromChild(TreeNode ndeParent)
+        {
+            /*
+               Created 01/08/2025 By Roger Williams
+
+               Checks if all nodes in group e.g. forms are checked if so checks parent
+
+               VARS
+
+               ndeParent        - child node (need to filter for type node contents e.g. form)
+
+            */
+
+            int intNum = 0;
+            TreeNode ndeGroup = null;
+
+                //now check if all child nodes checked if so checks parent
+                ndeGroup = ndeParent.Parent;
+                intNum = 0;
+
+                foreach (TreeNode ndeChild in ndeParent.Parent.Nodes)
+                {
+                    if (ndeChild.Tag != null)
+                    {
+                        if (ndeChild.Checked)
+                        {
+                            intNum++;
+                        }
+                    }
+                }
+
+                if (intNum == ndeGroup.Nodes.Count)
+                {
+                    //check parent i.e. type e.g. Form
+                    ndeGroup.Checked = true;
+                }
+        }
+
+        public static void UnCheckGroup(TreeNode ndeParent)
+        {
+            /*
+               Created 01/08/2025 By Roger Williams
+
+               Unchecks if all nodes in group e.g. forms are checked if so unchecks children
+
+               VARS
+
+               ndeParent        - parent node (need to filter for type node contents e.g. form)
+
+            */
+
+            int intNum = 0;
+            TreeNode ndeGroup = null;
+
+            foreach (TreeNode ndeType in ndeParent.Nodes)
+            {
+                ndeType.Checked = false;
+            }
+        }
+
         public static void FindValueInTreeAndCheck(TreeNode ndeParent, string strValue)
         {
             /*
@@ -911,27 +1284,40 @@ namespace RogStock2025_Utilities.Modules
 
             */
 
-            bool blnFound = false;
-
             void CheckAllChildren(TreeNode ndeParent)
             {
-                foreach (TreeNode ndeTemp in ndeParent.Nodes)
-                {
+                TreeNode ndeCurChild = null;
 
-                    if (ndeTemp.Tag != null)
-                    {
-                        if (ndeTemp.Text == strValue)
+                foreach (TreeNode ndeArea in ndeParent.Nodes)
+                {
+                    if (ndeArea.Nodes.Count != 0)
+                    { 
+                        foreach (TreeNode ndeType in ndeArea.Nodes)
                         {
-                            ndeTemp.Checked = true;
-                            //check parent i.e. type e.g. Form
-                            ndeTemp.Parent.Checked = true;
-                            //check parents parent e.g. Inventory
-                            ndeTemp.Parent.Parent.Checked = true;
+                            foreach (TreeNode ndeChild in ndeType.Nodes)
+                            {
+                                if (ndeChild.Tag != null)
+                                {
+                                    ndeCurChild = ndeType;
+
+                                    if (ndeChild.Text == strValue)
+                                    {
+                                        ndeChild.Checked = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                  else
+                    {
+                        if (ndeArea.Text == strValue)
+                        {
+                            ndeArea.Checked = true;
                         }
                     }
 
-                    CheckAllChildren(ndeTemp);
-                }
+
+                 }
             }
 
             CheckAllChildren(ndeParent);
@@ -952,9 +1338,9 @@ namespace RogStock2025_Utilities.Modules
 
             bool blnFound = false;
 
-            void CheckAllChildren(TreeNode ndeParent)
+            void CheckAllChildren(TreeNode ndeNewParent)
             {
-                foreach (TreeNode ndeTemp in ndeParent.Nodes)
+                foreach (TreeNode ndeTemp in ndeNewParent.Nodes)
                 {
 
                     if (ndeTemp.Tag != null)
@@ -985,9 +1371,9 @@ namespace RogStock2025_Utilities.Modules
                ndeParent    - where to search
 
             */
-            void ResetAllChildren(TreeNode ndeParent)
+            void ResetAllChildren(TreeNode ndeNewParent)
             { 
-                foreach (TreeNode ndeTemp in ndeParent.Nodes)
+                foreach (TreeNode ndeTemp in ndeNewParent.Nodes)
                 {
 
                     ndeTemp.Checked = false;

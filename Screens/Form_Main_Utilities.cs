@@ -7,16 +7,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Data.SqlClient;
-
-
-//using static System.Net.Mime.MediaTypeNames;
+using Microsoft.Data.SqlClient;
 using System.Drawing.Drawing2D;
 
 
 namespace RogStock2025_Utilities.Screens
 {
-    public partial class frmMain_Utilities : Form
+    public partial class frmMain : Form
     {
         /*
              
@@ -35,8 +32,8 @@ namespace RogStock2025_Utilities.Screens
         Brush bruShowHide1 = new SolidBrush(Color.White);
         Brush bruShowHide2 = new SolidBrush(Color.GreenYellow);
         Brush bruShowHide3 = new SolidBrush(Color.Yellow);
-        Brush bruShowHide4 = new SolidBrush(Color.Cyan);
-        Point pntShowHide = new Point(10, 10);
+        //   Brush bruShowHide4 = new SolidBrush(Color.Cyan);
+        //   Point pntShowHide = new Point(10, 10);
         Font fntShowHide = new Font("Segoe UI", 11, FontStyle.Bold);
         int intColourSwap = 0;
 
@@ -46,8 +43,14 @@ namespace RogStock2025_Utilities.Screens
         Point pntMenu = new Point(10, 4);
         Font fntMenu = new Font("Segoe UI", 10, FontStyle.Bold);
 
+        //used by menu items
+        Pen PENTemp = new Pen(Color.White);
+        Brush BRUTemp1 = new SolidBrush(Color.SteelBlue);
+        Brush BRUTemp2 = new SolidBrush(Color.White);
+        Font fntTemp = new Font("Microsoft Sans Serif", 10, FontStyle.Bold);
+        Point PNTTemp = new Point(0, 2);
 
-        public frmMain_Utilities()
+        public frmMain()
         {
             InitializeComponent();
             //apply colour "theme" to menu
@@ -62,16 +65,24 @@ namespace RogStock2025_Utilities.Screens
 
             if (sender is ToolStripMenuItem)
             {
-                e.Graphics.FillRectangle(Brushes.Olive, rctTemp);
+                e.Graphics.FillRectangle(Brushes.SteelBlue, rctTemp);
                 e.Graphics.DrawString(((ToolStripMenuItem)sender).Text, fntMenu, bruMenu, pntMenu);
             }
             if (sender is MenuStrip)
             {
-                e.Graphics.FillRectangle(Brushes.Olive, rctTemp);
+                e.Graphics.FillRectangle(Brushes.DarkCyan, rctTemp);
             }
         }
 
+        private void CustomMenuItemPaint(object sender, PaintEventArgs e)
+        {
+            Rectangle RCTTemp = e.ClipRectangle; //get item size
 
+            e.Graphics.DrawRectangle(PENTemp, RCTTemp);
+            e.Graphics.FillRectangle(BRUTemp1, RCTTemp);
+            PNTTemp.X = 6;
+            e.Graphics.DrawString(((ToolStripMenuItem)sender).Text, fntTemp, BRUTemp2, PNTTemp);
+        }
         private void MenuItemClicked(object sender, EventArgs e)
         {
             /*
@@ -83,9 +94,37 @@ namespace RogStock2025_Utilities.Screens
 
             if (((ToolStripMenuItem)sender).Name != "MNUMenu" && ((ToolStripMenuItem)sender).Name != "MNULogins" && ((ToolStripMenuItem)sender).Name != "MNUExit")
             {
-                ShowMenuItem(((ToolStripMenuItem)sender).Text);
+                if (((ToolStripMenuItem)sender).Tag != null)
+                {
+                    ShowMenuItem(((ToolStripMenuItem)sender).Tag.ToString());
+                }
             }
         }
+
+        public void WindowMenuClickEvent(object sender, EventArgs e)
+        {
+            /*
+
+                  Created 07/08/2025 By Roger Williams
+           
+                  Opens menu item for Windows menu
+
+            */
+
+            //discover which button
+
+            //            ShowMenuItem(this.MNUItemListing.Text);
+
+
+            if (((ToolStripMenuItem)sender).Name == "MNUWindows")
+            {
+                return;
+            }
+
+            Modules.clsView_Utilities.ShowForm(((ToolStripMenuItem)sender).Text);
+
+        }
+
 
         //****form events*******
         private void frmMain_FormClosing(object sender, FormClosingEventArgs e)
@@ -96,7 +135,8 @@ namespace RogStock2025_Utilities.Screens
 
                    
             */
-            // Modules.clsData_Utilities.DeleteCurrentLoginRecord();
+
+            Modules.clsData_Utilities.DeleteCurrentLoginRecord();
         }
 
         private void frmMain_Load(object sender, EventArgs e)
@@ -127,13 +167,22 @@ namespace RogStock2025_Utilities.Screens
             //set main menu controls
             this.PANMenu.Height = 0;
             this.PANMenu.Top = 0;
-            //            this.PANSections.Height = 0;
             this.PANOptions.Height = 0;
             this.BTNShowHide.Top = 0;
+            //custom paint for menu headers
             this.MNUMenu.Paint += this.Custom_Paint;
             this.MNULogins.Paint += this.Custom_Paint;
-            //  this.MNUOperations.Paint += this.Custom_Paint;
+            this.MNUExit.Paint += this.Custom_Paint;
             this.MNUMainMenu.Paint += this.Custom_Paint;
+            //custom paint for menu items
+            this.MNUGroups.Paint += this.CustomMenuItemPaint;
+            this.MNULoginMaintenance.Paint += this.CustomMenuItemPaint;
+            this.MNUMenuItems.Paint += this.CustomMenuItemPaint;
+            this.MNUMenuSecurity.Paint += this.CustomMenuItemPaint;
+            this.MNUSections.Paint += this.CustomMenuItemPaint;
+            this.MNUThemeMaintenance.Paint += this.CustomMenuItemPaint;
+            this.MNUUserGroups.Paint += this.CustomMenuItemPaint;
+            //enable text colour animation timer
             this.TMRMenu.Enabled = true;
             //menu item custom click handler
             this.MNUGroups.Click += MenuItemClicked;
@@ -143,8 +192,11 @@ namespace RogStock2025_Utilities.Screens
             this.MNUMenuSecurity.Click += MenuItemClicked;
             this.MNUSections.Click += MenuItemClicked;
             this.MNUThemeMaintenance.Click += MenuItemClicked;
+            this.MNUUserGroups.Click += MenuItemClicked;
             //apply system theme
             //     Modules.clsView_Utilities.SetTheme(this);
+            //get sql table schemas into dictionary
+            Modules.clsData_Utilities.GetSQLSchema();
         }
 
         private void ShowMenuItem(string strWhat)
@@ -160,43 +212,6 @@ namespace RogStock2025_Utilities.Screens
             Modules.clsView_Utilities.OpenForm(strWhat);
             blnShowMenu = false;
         }
-
-        //menu click events
-        private void MNUSections_Click(object sender, EventArgs e)
-        {
-            /*
-              Created 24/06/2025 By Roger Williams
-
-
-            */
-
-            ShowMenuItem(this.MNUSections.Text);
-        }
-        private void MNUGroups_Click(object sender, EventArgs e)
-        {
-            /*
-              Created 24/06/2025 By Roger Williams
-
-
-            */
-
-            ShowMenuItem(this.MNUGroups.Text);
-        }
-
-        private void MNUMenuItems_Click(object sender, EventArgs e)
-        {
-            /*
-              Created 24/06/2025 By Roger Williams
-
-
-            */
-
-            ShowMenuItem(this.MNUMenuItems.Text);
-        }
-
-
-
-
 
         private void BTNShowHide_Paint(object sender, PaintEventArgs e)
         {
@@ -287,17 +302,6 @@ namespace RogStock2025_Utilities.Screens
                     this.PANOptions.Height++;
                     this.PANOptions.Update();
                 }
-                //   for (intNum = 0; intNum != 490; intNum++)
-                //   {
-                //this.PANSections.Height++;
-                //this.PANSections.Update();
-
-                //if (intNum % 5 !=0)
-                //{ 
-                ////refresh menu buttons
-                //RefreshMenuButtons();
-                //}
-                //  }
 
                 //remove button border
                 this.BTNShowHide.FlatAppearance.BorderSize = 0;
@@ -311,32 +315,10 @@ namespace RogStock2025_Utilities.Screens
                     this.PANOptions.Height--;
                     this.PANOptions.Update();
                 }
-                //   for (intNum = 0; intNum != 490; intNum++)
-                //   {
-                //this.PANSections.Height--;
-                //this.PANSections.Update();
-                //   }
 
                 //reset button border
                 this.BTNShowHide.FlatAppearance.BorderSize = 1;
             }
-        }
-
-        private void CMBOpenScreens_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            /*
-                    Created 17/02/2025 By Roger Williams
-
-
-
-             */
-            //show form
-            Modules.clsView_Utilities.OpenSelectedForm(this.CMBOpenScreens.Text);
-        }
-
-        private void MNUMainMenu_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
-        {
-
         }
 
         private void MNUExit_Click(object sender, EventArgs e)

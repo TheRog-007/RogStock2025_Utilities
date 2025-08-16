@@ -121,7 +121,7 @@ namespace RogStock2025_Utilities.Screens
 
             SqlConnection SQLConn;
             SqlCommand SQLCmd;
-            SqlTransaction SQLTransaction = null;
+            SqlTransaction SQLTrans = null;
 
             //no user name don't process
             if (this.CMBUser.Text.Length == 0) return;
@@ -161,17 +161,17 @@ namespace RogStock2025_Utilities.Screens
                                 SQLCmd.CommandText = "UPDATE " + Modules.clsData_Utilities.CNST_STR_LOGIN + " SET LOG_Password='" + this.TXTPassword.Text + "' WHERE LOG_User ='" + this.CMBUser.Text + "';";
                             }
 
-                            SQLTransaction = SQLConn.BeginTransaction();
-                            SQLCmd.Transaction = SQLTransaction;
+                            SQLTrans = SQLConn.BeginTransaction();
+                            SQLCmd.Transaction = SQLTrans;
                             SQLCmd.ExecuteNonQuery();
-                            SQLTransaction.Commit();
+                            SQLTrans.Commit();
                             //reset form and update users combobox
                             ResetForm("", true);
                             MessageBox.Show("Record Saved!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
                         catch (Exception ex)
                         {
-                            SQLTransaction.Rollback();
+                            SQLTrans.Rollback();
                             MessageBox.Show("Error Saving Data:\n" + ex.Message, "Save Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                      }
@@ -181,9 +181,9 @@ namespace RogStock2025_Utilities.Screens
                 }
                 catch (Exception ex)
                 {
-                    if (SQLTransaction.Connection != null)
+                    if (SQLTrans.Connection != null)
                     {
-                        SQLTransaction.Rollback();
+                        SQLTrans.Rollback();
                     }
 
                     MessageBox.Show("Error Saving Data:\n\n" + ex.Message, "Save Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -202,8 +202,7 @@ namespace RogStock2025_Utilities.Screens
 
             SqlConnection SQLConn;
             SqlCommand SQLCmdLogin;
-            SqlTransaction SQLTransaction;
-            int intWritten = 0;
+            SqlTransaction SQLTrans;
 
             if (blnNew)
             {
@@ -221,9 +220,9 @@ namespace RogStock2025_Utilities.Screens
                     //create command objects for each table
                     SQLCmdLogin = new SqlCommand("DELETE FROM " + Modules.clsData_Utilities.CNST_STR_LOGIN + " WHERE LOG_User = '" + this.CMBUser.Text + "';", SQLConn);
                     //start transction
-                    SQLTransaction = SQLConn.BeginTransaction();
+                    SQLTrans = SQLConn.BeginTransaction();
                     //assign commands to the transaction
-                    SQLCmdLogin.Transaction = SQLTransaction;
+                    SQLCmdLogin.Transaction = SQLTrans;
 
                     try
                     {
@@ -231,15 +230,15 @@ namespace RogStock2025_Utilities.Screens
                         SQLCmdLogin.ExecuteNonQuery();
 
                         //write changes
-                        SQLTransaction.Commit();
+                        SQLTrans.Commit();
                         ResetForm("", false);
                         MessageBox.Show("Record Deleted!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
-                        if (SQLTransaction.Connection != null)
+                        if (SQLTrans.Connection != null)
                         {
-                            SQLTransaction.Rollback();
+                            SQLTrans.Rollback();
                         }
                         MessageBox.Show("Error Deleting Data:\n" + ex.Message, "Delete Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
@@ -264,6 +263,8 @@ namespace RogStock2025_Utilities.Screens
             //load users comnbo with current users
             Modules.clsData_Utilities.PopulateComboBoxes(this.CMBUser, Modules.clsData_Utilities.CNST_STR_LOGIN, "", "", "", "", "", false);
             Modules.clsView_Utilities.UpdateStatusBar(this.STLStatus, "Mode: Edit");
+            //stop form being moved over show menu button
+            this.LocationChanged += Modules.clsView_Utilities.FormLocationChanged;
         }
 
         private void BTNClose_Click(object sender, EventArgs e)

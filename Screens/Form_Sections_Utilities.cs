@@ -74,7 +74,7 @@ namespace RogStock2025_Utilities.Screens
 
             SqlConnection SQLConn;
             SqlCommand SQLCmd;
-            SqlTransaction SQLTransaction = null;
+            SqlTransaction SQLTrans = null;
 
             //no group name don't process
             if (this.CMBSEC_Area.Text.Length == 0) return;
@@ -97,8 +97,8 @@ namespace RogStock2025_Utilities.Screens
                 {
                     SQLConn.Open();
                     SQLCmd = SQLConn.CreateCommand();
-                    SQLTransaction = SQLConn.BeginTransaction();
-                    SQLCmd.Transaction = SQLTransaction;
+                    SQLTrans = SQLConn.BeginTransaction();
+                    SQLCmd.Transaction = SQLTrans;
 
                     if (blnNew)
                     {
@@ -108,7 +108,7 @@ namespace RogStock2025_Utilities.Screens
                         SQLCmd.ExecuteNonQuery();
                     }
 
-                    SQLTransaction.Commit();
+                    SQLTrans.Commit();
                     //reset form and update users combobox
                     ResetForm("", true);
                     MessageBox.Show("Record Saved!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -119,9 +119,9 @@ namespace RogStock2025_Utilities.Screens
             }
             catch (Exception ex)
             {
-                if (SQLTransaction.Connection != null)
+                if (SQLTrans.Connection != null)
                 {
-                    SQLTransaction.Rollback();
+                    SQLTrans.Rollback();
                 }
 
                 MessageBox.Show("Error Saving Data:\n\n" + ex.Message, "Save Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -141,7 +141,7 @@ namespace RogStock2025_Utilities.Screens
 
             SqlConnection SQLConn;
             SqlCommand SQLCmdLogin;
-            SqlTransaction SQLTransaction;
+            SqlTransaction SQLTrans;
             int intNum1 = 0;
             int intNum2 = 0;
             List<string> lstMenuItemas = new List<string>();
@@ -175,9 +175,9 @@ namespace RogStock2025_Utilities.Screens
                     //create command objects for each table
                     SQLCmdLogin = new SqlCommand("", SQLConn);
                     //start transction
-                    SQLTransaction = SQLConn.BeginTransaction();
+                    SQLTrans = SQLConn.BeginTransaction();
                     //assign commands to the transaction
-                    SQLCmdLogin.Transaction = SQLTransaction;
+                    SQLCmdLogin.Transaction = SQLTrans;
 
                     try
                     {
@@ -199,15 +199,15 @@ namespace RogStock2025_Utilities.Screens
                         //delete area
                         SQLCmdLogin.CommandText = "DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_AREAS + " WHERE SEC_Area = '" + this.CMBSEC_Area.Text + "';";
                         //write changes
-                        SQLTransaction.Commit();
+                        SQLTrans.Commit();
                         ResetForm("", false);
                         MessageBox.Show("Record Deleted!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
-                        if (SQLTransaction.Connection != null)
+                        if (SQLTrans.Connection != null)
                         {
-                            SQLTransaction.Rollback();
+                            SQLTrans.Rollback();
                         }
                         MessageBox.Show("Error Deleting Data:\n" + ex.Message, "Delete Failed!", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
@@ -267,6 +267,10 @@ namespace RogStock2025_Utilities.Screens
             //load users comnbo with current users
             Modules.clsData_Utilities.PopulateComboBoxes(this.CMBSEC_Area, Modules.clsData_Utilities.CNST_STR_MENU_AREAS, "", "", "", "", "", false);
             Modules.clsView_Utilities.UpdateStatusBar(this.STLStatus, "Mode: Read");
+            //stop form being moved over show menu button
+            this.LocationChanged += Modules.clsView_Utilities.FormLocationChanged;
+            //apply system theme
+            Modules.clsView_Utilities.SetTheme(this, null);
         }
 
         private void CMBSections_KeyDown(object sender, KeyEventArgs e)
