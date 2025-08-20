@@ -1,6 +1,6 @@
 ﻿namespace RogStock2025_Utilities.Screens
 {
-    partial class frmUserGroups
+    partial class frmUserGroups_Utilities
     {
         /// <summary>
         /// Required designer variable.
@@ -171,7 +171,7 @@
             BTNClose.UseVisualStyleBackColor = true;
             BTNClose.Click += BTNClose_Click;
             // 
-            // frmUserGroups
+            // frmUserGroups_Utilities
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -182,7 +182,9 @@
             Controls.Add(BTNClose);
             Controls.Add(STBStatus);
             Controls.Add(panel1);
-            Name = "frmUserGroups";
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            Name = "frmUserGroups_Utilities";
             Text = "User Groups";
             Load += Form_UsersGroups_Load;
             panel1.ResumeLayout(false);

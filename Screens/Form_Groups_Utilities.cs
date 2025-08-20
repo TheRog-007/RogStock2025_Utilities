@@ -89,6 +89,8 @@ namespace RogStock2025_Utilities.Screens
             SqlTransaction SQLTrans = null;
             bool blnFound = false;
             List<string> lstMenuItems = new List<string>();
+            List<string> lstMenuItems_old = new List<string>();
+            TreeNode[] aryTemp = null;
 
             //no group name don't process
             if (this.CMBGRP_Group.Text.Length == 0) return;
@@ -107,36 +109,26 @@ namespace RogStock2025_Utilities.Screens
             if (!blnNew)
             {
                 //check for changes
-                foreach (TreeNode ndeTemp in this.TVMenuItems.Nodes[0].Nodes)
+
+                //get list of selected menu items from treeview
+                lstMenuItems = Modules.clsView_Utilities.GetAnyTreeNodesSelected(this.TVMenuItems.Nodes[0]);
+                //get list of selected menu items from treeview
+                lstMenuItems_old = Modules.clsView_Utilities.GetAnyTreeNodesSelected(this.TVMenuItems_old.Nodes[0]);
+
+                if (lstMenuItems.Except(lstMenuItems_old).ToList().Count == 0)
                 {
-                    if (this.TVMenuItems_old.Nodes.Find(ndeTemp.Text, true)[0].Checked != ndeTemp.Checked)
-                    {
-                        blnFound = false;
-                        break;
-                    }
-                    else
-                    {
-                        blnFound = true;
-                    }
+                    blnFound = false;
+                }
+                else
+                {
+                    blnFound = true;
                 }
 
-                if (blnFound)
+                if (blnFound == false)
                 {
                     MessageBox.Show("No Changes Made!", "Nothing To Save", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                     return;
                 }
-            }
-
-            blnFound = true;
-
-
-            //check something selected i.e. at least one treeview node checked
-            blnFound = Modules.clsView_Utilities.CheckAnyTreeItemSelected(this.TVMenuItems.Nodes[0]);
-
-            if (!blnFound)
-            {
-                MessageBox.Show("No Menu Items Selected!", "Nothing To Save", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-                return;
             }
 
             //open database
@@ -152,12 +144,9 @@ namespace RogStock2025_Utilities.Screens
                     if (!blnNew)
                     {
                         //for quickness DELETE group and re-create from combobox and treeview
-                        SQLCmd.CommandText = "DELETE" + Modules.clsData_Utilities.CNST_STR_MENU_GROUPS + " WHERE GRP_Group = '" + this.CMBGRP_Group.Text + "';";
+                        SQLCmd.CommandText = "DELETE FROM " + Modules.clsData_Utilities.CNST_STR_MENU_GROUPS + " WHERE GRP_Group = '" + this.CMBGRP_Group.Text + "';";
                         SQLCmd.ExecuteNonQuery();
                     }
-
-                    //get list of selected menu items from treeview
-                    lstMenuItems = Modules.clsView_Utilities.GetAnyTreeItemSelected(this.TVMenuItems.Nodes[0]);
 
                     //create group
                     foreach (string strTemp in lstMenuItems)

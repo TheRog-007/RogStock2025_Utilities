@@ -14,12 +14,12 @@ using RogStock2025_Utilities.Modules;
 
 namespace RogStock2025_Utilities.Screens
 {
-    public partial class frmLoginMaintenance : Form
+    public partial class frmLoginMaintenance_Utilities : Form
     {
        //used to signify new record
         bool blnNew = false;
 
-        public frmLoginMaintenance()
+        public frmLoginMaintenance_Utilities()
         {
             InitializeComponent();
         }

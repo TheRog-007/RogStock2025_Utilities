@@ -32,7 +32,7 @@ namespace RogStock2025_Utilities.Screens
        
 
     */
-    public partial class frmThemeMaintenance : Form
+    public partial class frmThemeMaintenance_Utilities : Form
     {
         //list used to store theme colours
         string[,,] aryThemeColoursOld = new string[51, 51, 51];
@@ -55,7 +55,7 @@ namespace RogStock2025_Utilities.Screens
         //used by copy/paste colour buttons
         public static Color clrCopyColour = Color.Empty;
 
-        public frmThemeMaintenance()
+        public frmThemeMaintenance_Utilities()
         {
             InitializeComponent();
         }

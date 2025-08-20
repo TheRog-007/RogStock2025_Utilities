@@ -67,6 +67,7 @@
             STBStatus.Location = new Point(0, 216);
             STBStatus.Name = "STBStatus";
             STBStatus.Size = new Size(557, 22);
+            STBStatus.SizingGrip = false;
             STBStatus.TabIndex = 15;
             STBStatus.Text = "statusStrip1";
             // 
@@ -247,6 +248,8 @@
             Controls.Add(panel1);
             Controls.Add(BTNSave);
             Controls.Add(BTNClose);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
             Name = "frmMenuItems_Utilities";
             Text = "Menu Items";
             Load += frmMenuItems_Utilities_Load;

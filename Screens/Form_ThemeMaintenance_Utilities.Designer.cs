@@ -1,6 +1,6 @@
 ﻿namespace RogStock2025_Utilities.Screens
 {
-    partial class frmThemeMaintenance
+    partial class frmThemeMaintenance_Utilities
     {
         /// <summary>
         /// Required designer variable.
@@ -262,7 +262,7 @@
             label2.TabIndex = 41;
             label2.Text = "Theme Preview";
             // 
-            // frmThemeMaintenance
+            // frmThemeMaintenance_Utilities
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -275,7 +275,7 @@
             Controls.Add(BTNClose);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            Name = "frmThemeMaintenance";
+            Name = "frmThemeMaintenance_Utilities";
             Text = "Theme Maintenance";
             Load += frmThemeMaintenance_Load;
             Paint += frmThemeMaintenance_Paint;

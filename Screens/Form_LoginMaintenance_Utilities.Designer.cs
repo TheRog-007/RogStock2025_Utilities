@@ -1,6 +1,6 @@
 ﻿namespace RogStock2025_Utilities.Screens
 {
-    partial class frmLoginMaintenance
+    partial class frmLoginMaintenance_Utilities
     {
         /// <summary>
         /// Required designer variable.
@@ -166,6 +166,7 @@
             STBStatus.Location = new Point(0, 173);
             STBStatus.Name = "STBStatus";
             STBStatus.Size = new Size(385, 22);
+            STBStatus.SizingGrip = false;
             STBStatus.TabIndex = 6;
             STBStatus.Text = "statusStrip1";
             // 
@@ -174,7 +175,7 @@
             STLStatus.Name = "STLStatus";
             STLStatus.Size = new Size(0, 17);
             // 
-            // frmLoginMaintenance
+            // frmLoginMaintenance_Utilities
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -184,8 +185,10 @@
             Controls.Add(panel1);
             Controls.Add(BTNSave);
             Controls.Add(BTNClose);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
             Margin = new Padding(4, 3, 4, 3);
-            Name = "frmLoginMaintenance";
+            MaximizeBox = false;
+            Name = "frmLoginMaintenance_Utilities";
             Text = "Login Maintenance";
             Load += frmLoginMaintenance_Load;
             panel1.ResumeLayout(false);

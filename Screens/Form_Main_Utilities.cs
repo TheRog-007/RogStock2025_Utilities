@@ -32,7 +32,9 @@ namespace RogStock2025_Utilities.Screens
         Brush bruShowHide1 = new SolidBrush(Color.White);
         Brush bruShowHide2 = new SolidBrush(Color.GreenYellow);
         Brush bruShowHide3 = new SolidBrush(Color.Yellow);
-        //   Brush bruShowHide4 = new SolidBrush(Color.Cyan);
+
+        Brush bruMainFormBackground = new SolidBrush(Color.SteelBlue);
+        Pen penMainFormBackground = new Pen(Color.SteelBlue);
         //   Point pntShowHide = new Point(10, 10);
         Font fntShowHide = new Font("Segoe UI", 11, FontStyle.Bold);
         int intColourSwap = 0;
@@ -74,7 +76,7 @@ namespace RogStock2025_Utilities.Screens
             }
         }
 
-        private void CustomMenuItemPaint(object sender, PaintEventArgs e)
+        private void Custom_MenuItemPaint(object sender, PaintEventArgs e)
         {
             Rectangle RCTTemp = e.ClipRectangle; //get item size
 
@@ -83,7 +85,7 @@ namespace RogStock2025_Utilities.Screens
             PNTTemp.X = 6;
             e.Graphics.DrawString(((ToolStripMenuItem)sender).Text, fntTemp, BRUTemp2, PNTTemp);
         }
-        private void MenuItemClicked(object sender, EventArgs e)
+        private void Custom_MenuItemClicked(object sender, EventArgs e)
         {
             /*
                    Created 01/07/2025 By Roger Williams
@@ -111,20 +113,63 @@ namespace RogStock2025_Utilities.Screens
 
             */
 
-            //discover which button
-
-            //            ShowMenuItem(this.MNUItemListing.Text);
-
-
-            if (((ToolStripMenuItem)sender).Name == "MNUWindows")
+            if (sender is ToolStripMenuItem)
             {
-                return;
+                if (((ToolStripMenuItem)sender).Name == "MNUWindows")
+                {
+                    return;
+                }
+
+                Modules.clsView_Utilities.ShowForm(((ToolStripMenuItem)sender).Text);
             }
-
-            Modules.clsView_Utilities.ShowForm(((ToolStripMenuItem)sender).Text);
-
         }
 
+        private void SetFormColour()
+        {
+            /*
+
+                  Created 19/08/2025 By Roger Williams
+           
+                  Taken off the internet sets MDI parent back colour!
+
+            */
+
+            MdiClient cliMDI;
+            // Loop through all of the form's controls looking
+            // for the control of type MdiClient.
+            foreach (Control ctl in this.Controls)
+            {
+                try
+                {
+                    // Attempt to cast the control to type MdiClient.
+                    cliMDI = (MdiClient)ctl;
+                    // Set the BackColor of the MdiClient control.
+                    cliMDI.BackColor = Color.SteelBlue;
+                }
+                catch (InvalidCastException ex)
+                {
+                    // Catch and ignore the error if casting failed.
+                }
+            }
+        }
+
+        private void SetButtonColours()
+        {
+            /*
+                   Created 18/08/2025 By Roger Williams
+
+                   sets hide/show button colours
+                   done here as flatappearance colours  can be fiddly to find!
+                   
+            */
+
+            //set how/hide button colours
+            this.BTNShowHide.BackColor = Color.CadetBlue;
+            this.BTNShowHide.ForeColor = Color.SteelBlue;
+            this.BTNShowHide.FlatAppearance.MouseOverBackColor = Color.DeepSkyBlue;
+            this.BTNShowHide.FlatAppearance.MouseDownBackColor = Color.LightGreen;
+
+        }
 
         //****form events*******
         private void frmMain_FormClosing(object sender, FormClosingEventArgs e)
@@ -170,31 +215,34 @@ namespace RogStock2025_Utilities.Screens
             this.PANOptions.Height = 0;
             this.BTNShowHide.Top = 0;
             //custom paint for menu headers
-            this.MNUMenu.Paint += this.Custom_Paint;
-            this.MNULogins.Paint += this.Custom_Paint;
-            this.MNUExit.Paint += this.Custom_Paint;
-            this.MNUMainMenu.Paint += this.Custom_Paint;
+            //this.MNUMenu.Paint += this.Custom_Paint;
+            //this.MNULogins.Paint += this.Custom_Paint;
+            //this.MNUExit.Paint += this.Custom_Paint;
+            //this.MNUMainMenu.Paint += this.Custom_Paint;
             //custom paint for menu items
-            this.MNUGroups.Paint += this.CustomMenuItemPaint;
-            this.MNULoginMaintenance.Paint += this.CustomMenuItemPaint;
-            this.MNUMenuItems.Paint += this.CustomMenuItemPaint;
-            this.MNUMenuSecurity.Paint += this.CustomMenuItemPaint;
-            this.MNUSections.Paint += this.CustomMenuItemPaint;
-            this.MNUThemeMaintenance.Paint += this.CustomMenuItemPaint;
-            this.MNUUserGroups.Paint += this.CustomMenuItemPaint;
+            //this.MNUGroups.Paint += this.CustomMenuItemPaint;
+            //this.MNULoginMaintenance.Paint += this.CustomMenuItemPaint;
+            //this.MNUMenuItems.Paint += this.CustomMenuItemPaint;
+            //this.MNUMenuSecurity.Paint += this.CustomMenuItemPaint;
+            //this.MNUSections.Paint += this.CustomMenuItemPaint;
+            //this.MNUThemeMaintenance.Paint += this.CustomMenuItemPaint;
+            //this.MNUUserGroups.Paint += this.CustomMenuItemPaint;
             //enable text colour animation timer
             this.TMRMenu.Enabled = true;
             //menu item custom click handler
-            this.MNUGroups.Click += MenuItemClicked;
-            this.MNULoginMaintenance.Click += MenuItemClicked;
-            this.MNUMenu.Click += MenuItemClicked;
-            this.MNUMenuItems.Click += MenuItemClicked;
-            this.MNUMenuSecurity.Click += MenuItemClicked;
-            this.MNUSections.Click += MenuItemClicked;
-            this.MNUThemeMaintenance.Click += MenuItemClicked;
-            this.MNUUserGroups.Click += MenuItemClicked;
+            this.MNUGroups.Click += Custom_MenuItemClicked;
+            this.MNULoginMaintenance.Click += Custom_MenuItemClicked;
+            this.MNUMenu.Click += Custom_MenuItemClicked;
+            this.MNUMenuItems.Click += Custom_MenuItemClicked;
+            this.MNUMenuSecurity.Click += Custom_MenuItemClicked;
+            this.MNUSections.Click += Custom_MenuItemClicked;
+            this.MNUThemeMaintenance.Click += Custom_MenuItemClicked;
+            this.MNUUserGroups.Click += Custom_MenuItemClicked;
             //apply system theme
             //     Modules.clsView_Utilities.SetTheme(this);
+            //set hide/show button colours
+            SetButtonColours();
+            SetFormColour();
             //get sql table schemas into dictionary
             Modules.clsData_Utilities.GetSQLSchema();
         }
@@ -283,7 +331,7 @@ namespace RogStock2025_Utilities.Screens
             y: 0
             h: 50
             
-            sectiion panel defaults
+            section panel defaults
 
             x: 1
             y: 60
@@ -339,6 +387,20 @@ namespace RogStock2025_Utilities.Screens
             e.SuppressKeyPress = true;
         }
 
+        private void MNUCascade_Click(object sender, EventArgs e)
+        {
+            this.LayoutMdi(MdiLayout.Cascade);
+        }
+
+        private void MNUHorizontal_Click(object sender, EventArgs e)
+        {
+            this.LayoutMdi(MdiLayout.TileHorizontal);
+        }
+
+        private void MNUVertical_Click(object sender, EventArgs e)
+        {
+            this.LayoutMdi(MdiLayout.TileVertical);
+        }
 
         //class end
     }

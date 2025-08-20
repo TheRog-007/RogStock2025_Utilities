@@ -29,7 +29,7 @@ namespace RogStock2025_Utilities.Screens
             int intTag = 0;
 
             intTag = Convert.ToInt16(((RadioButton)(sender)).Tag);
-            frmThemeMaintenance.clrSelectedColour = Color.FromName(clsView_Utilities.aryColours[intTag]);
+            frmThemeMaintenance_Utilities.clrSelectedColour = Color.FromName(clsView_Utilities.aryColours[intTag]);
             this.Hide();
         }
 

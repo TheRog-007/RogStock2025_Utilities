@@ -47,6 +47,7 @@
             STBStatus.Location = new Point(0, 137);
             STBStatus.Name = "STBStatus";
             STBStatus.Size = new Size(384, 22);
+            STBStatus.SizingGrip = false;
             STBStatus.TabIndex = 16;
             STBStatus.Text = "statusStrip1";
             // 
@@ -147,6 +148,8 @@
             Controls.Add(panel1);
             Controls.Add(BTNSave);
             Controls.Add(BTNClose);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
             Name = "frmSections_Utilities";
             Text = "Sections Maintenance";
             Load += frmSections_Utilities_Load;

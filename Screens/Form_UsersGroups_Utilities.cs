@@ -12,11 +12,11 @@ using System.Windows.Forms;
 
 namespace RogStock2025_Utilities.Screens
 {
-    public partial class frmUserGroups : Form
+    public partial class frmUserGroups_Utilities : Form
     {
         bool blnNew = false;
 
-        public frmUserGroups()
+        public frmUserGroups_Utilities()
         {
             InitializeComponent();
         }
@@ -92,7 +92,7 @@ namespace RogStock2025_Utilities.Screens
                     SQLCmd.Transaction = SQLTrans;
 
                     //get list of selected menu items from treeview
-                    LSTUserGroups = Modules.clsView_Utilities.GetAnyTreeItemSelected(this.TVGroups.Nodes[0]);
+                    LSTUserGroups = Modules.clsView_Utilities.GetAnyTreeNodesSelected(this.TVGroups.Nodes[0]);
 
                     //create group
                     foreach (string strTemp in LSTUserGroups)
@@ -164,7 +164,7 @@ namespace RogStock2025_Utilities.Screens
                         SQLCmd.Transaction = SQLTrans;
 
                         //get list of selected menu items from treeview
-                        lstUsergroups = Modules.clsView_Utilities.GetAnyTreeItemSelected(this.TVGroups.Nodes[0]);
+                        lstUsergroups = Modules.clsView_Utilities.GetAnyTreeNodesSelected(this.TVGroups.Nodes[0]);
 
                         //create group
                         foreach (string strTemp in lstUsergroups)

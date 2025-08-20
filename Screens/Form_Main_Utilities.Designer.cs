@@ -45,6 +45,10 @@
             MNUUserGroups = new ToolStripMenuItem();
             MNULogins = new ToolStripMenuItem();
             MNULoginMaintenance = new ToolStripMenuItem();
+            MNUArrangeWindows = new ToolStripMenuItem();
+            MNUCascade = new ToolStripMenuItem();
+            MNUHorizontal = new ToolStripMenuItem();
+            MNUVertical = new ToolStripMenuItem();
             MNUExit = new ToolStripMenuItem();
             PANOptions.SuspendLayout();
             MNUOpenWindows.SuspendLayout();
@@ -104,17 +108,17 @@
             PANMenu.Controls.Add(MNUMainMenu);
             PANMenu.Location = new Point(208, 0);
             PANMenu.Name = "PANMenu";
-            PANMenu.Size = new Size(186, 59);
+            PANMenu.Size = new Size(329, 59);
             PANMenu.TabIndex = 10;
             // 
             // MNUMainMenu
             // 
             MNUMainMenu.BackColor = Color.SteelBlue;
             MNUMainMenu.BackgroundImageLayout = ImageLayout.None;
-            MNUMainMenu.Items.AddRange(new ToolStripItem[] { MNUMenu, MNULogins, MNUExit });
+            MNUMainMenu.Items.AddRange(new ToolStripItem[] { MNUMenu, MNULogins, MNUArrangeWindows, MNUExit });
             MNUMainMenu.Location = new Point(0, 0);
             MNUMainMenu.Name = "MNUMainMenu";
-            MNUMainMenu.Size = new Size(186, 27);
+            MNUMainMenu.Size = new Size(329, 27);
             MNUMainMenu.TabIndex = 0;
             MNUMainMenu.Text = "menuStrip1";
             // 
@@ -196,6 +200,40 @@
             MNULoginMaintenance.Tag = "frmLoginMaintenance_Utilities";
             MNULoginMaintenance.Text = "Login Maintenance";
             // 
+            // MNUArrangeWindows
+            // 
+            MNUArrangeWindows.DropDownItems.AddRange(new ToolStripItem[] { MNUCascade, MNUHorizontal, MNUVertical });
+            MNUArrangeWindows.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            MNUArrangeWindows.ForeColor = Color.White;
+            MNUArrangeWindows.Name = "MNUArrangeWindows";
+            MNUArrangeWindows.Size = new Size(141, 23);
+            MNUArrangeWindows.Text = "Arrange Windows";
+            // 
+            // MNUCascade
+            // 
+            MNUCascade.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            MNUCascade.ForeColor = Color.White;
+            MNUCascade.Name = "MNUCascade";
+            MNUCascade.Size = new Size(180, 24);
+            MNUCascade.Text = "Cascade";
+            MNUCascade.Click += MNUCascade_Click;
+            // 
+            // MNUHorizontal
+            // 
+            MNUHorizontal.ForeColor = Color.White;
+            MNUHorizontal.Name = "MNUHorizontal";
+            MNUHorizontal.Size = new Size(180, 24);
+            MNUHorizontal.Text = "Horizontal";
+            MNUHorizontal.Click += MNUHorizontal_Click;
+            // 
+            // MNUVertical
+            // 
+            MNUVertical.ForeColor = Color.White;
+            MNUVertical.Name = "MNUVertical";
+            MNUVertical.Size = new Size(180, 24);
+            MNUVertical.Text = "Vertical";
+            MNUVertical.Click += MNUVertical_Click;
+            // 
             // MNUExit
             // 
             MNUExit.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -209,6 +247,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.SteelBlue;
             ClientSize = new Size(1379, 865);
             Controls.Add(PANMenu);
             Controls.Add(PANOptions);
@@ -251,5 +290,9 @@
         private ToolStripMenuItem MNUUserGroups;
         private MenuStrip MNUOpenWindows;
         private ToolStripMenuItem MNUWindows;
+        private ToolStripMenuItem MNUArrangeWindows;
+        private ToolStripMenuItem MNUCascade;
+        private ToolStripMenuItem MNUHorizontal;
+        private ToolStripMenuItem MNUVertical;
     }
 }

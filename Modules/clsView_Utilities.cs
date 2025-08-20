@@ -759,6 +759,9 @@ namespace RogStock2025_Utilities.Modules
             Control[] aryTemp;
             ToolStripMenuItem MNUWindows = null;
             object objTemp = null;
+            MenuStrip MNUTemp = null;
+            Panel PANTemp = null;
+            int intNum = 0;
 
             aryTemp = frmMainForm.Controls.Find(CNST_STR_OPENFORMSCONTROL, true);
 
@@ -770,7 +773,16 @@ namespace RogStock2025_Utilities.Modules
                     objTemp = ((MenuStrip)ctlTemp).Items[0];
                     MNUWindows = (ToolStripMenuItem)objTemp;
                     MNUWindows.DropDownItems.Remove(MNUWindows.DropDownItems[strText]);
+                    intNum = MNUWindows.DropDownItems.Count;
                 }
+            }
+
+            if (intNum == 0)
+            {
+                //hide arrange menu
+                PANTemp = (Panel)frmMainForm.Controls["PANMenu"];
+                MNUTemp = (MenuStrip)PANTemp.Controls["MNUMainMenu"];
+                MNUTemp.Items["MNUArrangeWindows"].Visible = false;
             }
         }
         public static void AddToOpenForms(string strText)
@@ -912,6 +924,8 @@ namespace RogStock2025_Utilities.Modules
 
             Form frmTemp = null;
             Button BTNTemp = null;
+            Panel PANTemp = null;
+            MenuStrip MNUTemp = null;
             string strTemp = String.Empty;
 
             //first make sure form not already open
@@ -964,10 +978,14 @@ namespace RogStock2025_Utilities.Modules
                 AddToOpenForms(frmTemp.Text);
                 BTNTemp = (Button)frmMainForm.Controls["BTNShowHide"];
                 BTNTemp.PerformClick();
+                //show arrange menu
+                PANTemp = (Panel)frmMainForm.Controls["PANMenu"];
+                MNUTemp = (MenuStrip)PANTemp.Controls["MNUMainMenu"];
+                MNUTemp.Items["MNUArrangeWindows"].Visible = true;
                 //position form
                 frmTemp.StartPosition = FormStartPosition.Manual;
                 frmTemp.Left = 50;
-                frmTemp.Top = 5;
+                frmTemp.Top = 50;
                 frmTemp.Visible = true;
                 SetTheme(frmTemp, aryThemeColours);
             }
@@ -1010,42 +1028,42 @@ namespace RogStock2025_Utilities.Modules
             return lstNodes;
         }
 
-        public static List<string> GetAnyTreeItemSelected(TreeNode ndeParent)
-        {
-            /*
-               Created 08/07/2025 By Roger Williams
+        //public static List<string> GetAnyTreeItemSelected(TreeNode ndeParent)
+        //{
+        //    /*
+        //       Created 08/07/2025 By Roger Williams
 
-               Returns a list for any item in nodes with tag of 1 AND checked
+        //       Returns a list for any item in nodes with tag of 1 AND checked
 
 
-               VARS
+        //       VARS
 
-               ndeParent    - where to search
+        //       ndeParent    - where to search
 
-            */
+        //    */
 
-            List<string> lstTemp= new List<string>();
+        //    List<string> lstTemp= new List<string>();
 
-            void CheckAllChildren(TreeNode ndeParent)
-            {
-                foreach (TreeNode ndeTemp in ndeParent.Nodes)
-                {
+        //    void CheckAllChildren(TreeNode ndeParent)
+        //    {
+        //        foreach (TreeNode ndeTemp in ndeParent.Nodes)
+        //        {
 
-                    if (ndeTemp.Tag != null)
-                    {
-                        if (ndeTemp.Checked)
-                        {
-                            lstTemp.Add(ndeTemp.Text);
-                        }
-                    }
+        //            if (ndeTemp.Tag != null)
+        //            {
+        //                if (ndeTemp.Checked)
+        //                {
+        //                    lstTemp.Add(ndeTemp.Text);
+        //                }
+        //            }
 
-                    CheckAllChildren(ndeTemp);
-                }
-            }
+        //            CheckAllChildren(ndeTemp);
+        //        }
+        //    }
 
-            CheckAllChildren(ndeParent);
-            return lstTemp;
-        }
+        //    CheckAllChildren(ndeParent);
+        //    return lstTemp;
+        //}
 
         public static void CheckAllGroup(TreeNode ndeParent)
         {
@@ -1682,14 +1700,17 @@ namespace RogStock2025_Utilities.Modules
                             {
                                 try
                                 {
-                                    if (ctlTab.Tag.ToString() == "1")
+                                    if (ctlTab.Tag != null)
                                     {
-                                        strTemp = ctlTab.Name.Substring(3, ctlTab.Name.Length - 3);
-
-                                        if (ctlTab.Text.Length == 0)
+                                        if (ctlTab.Tag.ToString() == "1")
                                         {
-                                            strTemp = ((TabControl)ctlTemp).SelectedTab.Controls["LBL" + strTemp].Text;
-                                            lstErrors.Add(strTemp);
+                                            strTemp = ctlTab.Name.Substring(3, ctlTab.Name.Length - 3);
+
+                                            if (ctlTab.Text.Length == 0)
+                                            {
+                                                strTemp = ((TabControl)ctlTemp).SelectedTab.Controls["LBL" + strTemp].Text;
+                                                lstErrors.Add(strTemp);
+                                            }
                                         }
                                     }
                                 }
@@ -1712,14 +1733,17 @@ namespace RogStock2025_Utilities.Modules
                         {
                             try
                             {
-                                if (ctlTab.Tag.ToString() == "1")
+                                if (ctlTab.Tag != null)
                                 {
-                                    strTemp = ctlTab.Name.Substring(3, ctlTab.Name.Length - 3);
-
-                                    if (ctlTab.Text.Length == 0)
+                                    if (ctlTab.Tag.ToString() == "1")
                                     {
-                                        strTemp = ((Panel)ctlTemp).Controls["LBL" + strTemp].Text;
-                                        lstErrors.Add(strTemp);
+                                        strTemp = ctlTab.Name.Substring(3, ctlTab.Name.Length - 3);
+
+                                        if (ctlTab.Text.Length == 0)
+                                        {
+                                            strTemp = ((Panel)ctlTemp).Controls["LBL" + strTemp].Text;
+                                            lstErrors.Add(strTemp);
+                                        }
                                     }
                                 }
                             }
@@ -1730,14 +1754,17 @@ namespace RogStock2025_Utilities.Modules
                         }
                     }
 
-                    if (ctlTemp.Tag.ToString() == "1")
+                    if (ctlTemp.Tag != null)
                     {
-                        strTemp = ctlTemp.Name.Substring(3, ctlTemp.Name.Length - 3);
-
-                        if (ctlTemp.Text.Length == 0)
+                        if (ctlTemp.Tag.ToString() == "1")
                         {
-                            strTemp = frmTemp.Controls["LBL" + strTemp].Text;
-                            lstErrors.Add(strTemp);
+                            strTemp = ctlTemp.Name.Substring(3, ctlTemp.Name.Length - 3);
+
+                            if (ctlTemp.Text.Length == 0)
+                            {
+                                strTemp = frmTemp.Controls["LBL" + strTemp].Text;
+                                lstErrors.Add(strTemp);
+                            }
                         }
                     }
                 }
